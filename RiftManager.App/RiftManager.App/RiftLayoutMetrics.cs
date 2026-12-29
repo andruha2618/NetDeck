@@ -12,7 +12,7 @@ internal sealed record RiftLayoutMetrics(double SidebarWidth, bool SidebarCollap
 		double sidebar = (collapsed ? 60 : ((clientWidth < 1100.0) ? 208 : 224));
 		double padding = ((clientWidth < 1100.0) ? 12 : 20);
 		double content = Math.Max(1.0, clientWidth - sidebar - padding * 2.0);
-		double device = Math.Clamp(content * 0.22, 132.0, 196.0);
+		double device = Math.Clamp(content * 0.22, 166.0, 210.0);
 		bool twoRows = content < 720.0;
 		double navigation = Math.Min(560.0, twoRows ? content : (content - device - 48.0));
 		bool stack = content < 980.0;

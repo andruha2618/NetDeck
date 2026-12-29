@@ -119,6 +119,7 @@ public partial class MainWindow
         if (SelectionSummary is null || BatchDownloadButton is null) return;
         int count = _archiveMode ? IpaArchiveList.SelectedItems.Count : _appleIdMode ? AppList.SelectedItems.Count : InstalledAppsList.SelectedItems.Count;
         SelectionSummary.Text = count == 0 ? "Выберите приложения" : $"Выбрано: {count}";
+        ApplicationActionBar.Visibility = count > 0 ? Visibility.Visible : Visibility.Collapsed;
         BatchDownloadButton.Visibility = _archiveMode ? Visibility.Collapsed : Visibility.Visible;
         BatchDownloadButton.IsEnabled = count > 0 && _authorizedThisRun;
         BatchInstallButton.IsEnabled = count > 0 && SelectedDevice is not null && (_archiveMode || _authorizedThisRun);

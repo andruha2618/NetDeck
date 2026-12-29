@@ -11,6 +11,7 @@ namespace RiftManager.Core;
 
 public sealed class DeviceService(ToolRunner runner)
 {
+    private readonly SemaphoreSlim _applicationGate = new(1, 1);
 	public async Task<IReadOnlyList<string>> GetConnectedIdsAsync(CancellationToken ct = default(CancellationToken))
 	{
 		ToolResult result = await runner.RunAsync("idevice_id.exe", new _003C_003Ez__ReadOnlySingleElementList<string>("-l"), null, ct);
@@ -51,18 +52,28 @@ public sealed class DeviceService(ToolRunner runner)
 		}
         progress?.Invoke("Проверка целостности IPA…");
         await Task.Run(() => IpaValidator.Validate(ipaPath, device.SystemVersion, cancellationToken: ct), ct);
+        await _applicationGate.WaitAsync(ct);
+        try
+        {
 		ToolResult result = await runner.RunAsync("ideviceinstaller.exe", new _003C_003Ez__ReadOnlyArray<string>(new string[4] { "-u", device.Udid, "-i", ipaPath }), progress, ct);
 		if (!result.Success)
 		{
 			throw new IOException("Установка не выполнена: " + result.Output.Trim());
 		}
+        }
+        finally { _applicationGate.Release(); }
 	}
 
     public async Task UninstallAsync(RiftDevice device, string bundleId, CancellationToken ct = default)
     {
         if (string.IsNullOrWhiteSpace(bundleId) || bundleId.Length > 255 || bundleId.Any(char.IsWhiteSpace)) throw new ArgumentException("Некорректный Bundle ID.");
+        await _applicationGate.WaitAsync(ct);
+        try
+        {
         var result = await runner.RunAsync("ideviceinstaller.exe", new[] { "-u", device.Udid, "-U", bundleId }, cancellationToken: ct);
         if (!result.Success) throw new IOException("Удаление не выполнено: " + result.Output.Trim());
+        }
+        finally { _applicationGate.Release(); }
     }
 
 	public async Task<DeviceTelemetry> GetTelemetryAsync(RiftDevice device, CancellationToken ct = default(CancellationToken))

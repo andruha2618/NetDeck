@@ -48,7 +48,7 @@ public static class IpaValidator
             if (magic is not (0xfeedface or 0xfeedfacf or 0xcefaedfe or 0xcffaedfe or 0xbebafeca or 0xcafebabe or 0xbfbafeca or 0xcafebabf))
                 throw new InvalidDataException("Исполняемый файл IPA не является Mach-O.");
         }
-        if (System.Version.TryParse(minOS, out var minimum) && System.Version.TryParse(systemVersion, out var installed) && minimum > installed)
+        if (System.Version.TryParse(minOS, out var minimum) && System.Version.TryParse(systemVersion, out var installed) && new System.Version(minimum.Major, minimum.Minor, Math.Max(0, minimum.Build), Math.Max(0, minimum.Revision)) > new System.Version(installed.Major, installed.Minor, Math.Max(0, installed.Build), Math.Max(0, installed.Revision)))
             throw new InvalidDataException($"Для приложения нужна iOS {minOS} или новее. На iPhone установлена iOS {systemVersion}.");
         byte[] buffer = new byte[128 * 1024];
         foreach (var entry in archive.Entries)

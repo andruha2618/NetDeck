@@ -372,7 +372,7 @@ public partial class MainWindow : Window, IComponentConnector, IStyleConnector
 
 	private RiftLayoutMetrics CurrentLayout()
 	{
-		return RiftLayoutMetrics.Measure((LayoutRoot.ActualWidth > 0.0) ? LayoutRoot.ActualWidth : Width, (LayoutRoot.ActualHeight > 0.0) ? LayoutRoot.ActualHeight : Height, _sidebarCollapsed, _sidebarExpandedOnNarrow);
+		return RiftLayoutMetrics.Measure(((LayoutRoot.ActualWidth > 0.0) ? LayoutRoot.ActualWidth : Width) - 14.0, (LayoutRoot.ActualHeight > 0.0) ? LayoutRoot.ActualHeight : Height, _sidebarCollapsed, _sidebarExpandedOnNarrow);
 	}
 
 	private void ToggleSidebar(object sender, RoutedEventArgs e)

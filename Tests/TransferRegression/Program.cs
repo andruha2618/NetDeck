@@ -20,6 +20,7 @@ try
 {
     string good = Package("valid");
     Check(IpaValidator.Validate(good, "17.0", "com.test.fixture").Version == "1.2", "Valid IPA was rejected");
+    Check(IpaValidator.Validate(good, "16.0.0").MinimumOS == "16.0", "Equivalent iOS versions rejected");
     Reject(() => IpaValidator.Validate(good, "15.0"), "Old iOS was accepted");
     Reject(() => IpaValidator.Validate(good, expectedBundleId: "com.wrong.app"), "Wrong app accepted");
     Reject(() => IpaValidator.Validate(Package("multiple", duplicate: true)), "Multiple main app bundles accepted");

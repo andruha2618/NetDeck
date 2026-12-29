@@ -129,6 +129,20 @@ try{
  }
  Check(Directory.GetFiles(downloadDirectory).Length==1,"Partial IPA was retained.");
 }finally{Directory.Delete(downloadDirectory,true);}
+using(var t=new Fake("""{"ok":true,"job":"queued"}""", """{"ok":true,"job":"running","progress":{"received":1,"total":3,"stage":"downloading"}}""", """{"ok":true,"job":"paused","progress":{"received":1,"total":3,"stage":"downloading"}}""", """{"ok":true,"job":"completed","progress":{"received":3,"total":3,"stage":"completed"}}""")){
+ string directory=Path.Combine(Path.GetTempPath(),"netdeck-control-"+Guid.NewGuid().ToString("N"));Directory.CreateDirectory(directory);
+ try{
+  var control=new DownloadControl();int tick=0;
+  t.OnRequest=q=>{if(q.GetProperty("action").GetString()=="download")File.WriteAllBytes(q.GetProperty("destination").GetString()!,new byte[]{1,2,3});};
+  using var session=new NetDeckAccountSession(t);
+  await session.DownloadAsync(new StoreApp(77,"Control fixture","com.test.control",""),directory,false,(received,speed,total)=>{
+   if(tick++==0){Check(control.IsReady,"Control not bound to active job.");Check(control.Stage=="downloading","Native stage not decoded.");control.SetPausedAsync(true).GetAwaiter().GetResult();Check(control.IsPaused,"Pause not acknowledged.");}
+   else if(tick==2){Check(control.IsPaused,"Paused status not decoded.");control.SetPausedAsync(false).GetAwaiter().GetResult();Check(!control.IsPaused,"Resume not acknowledged.");}
+  },default,control);
+  Check(!control.IsReady,"Completed job retained command handle.");
+  Check(t.Actions.SequenceEqual(new[]{"download","status","pause","status","resume","status","forget"}),"Pause/resume targeted an incorrect lifecycle.");
+ }finally{Directory.Delete(directory,true);}
+}
 Console.WriteLine($"Passed {passed} authentication boundary checks.");
 
 sealed class Fake(params string[] replies):INetDeckAuthTransport{
@@ -141,7 +155,7 @@ sealed class Fake(params string[] replies):INetDeckAuthTransport{
   var data=JsonSerializer.SerializeToElement(request);string action=data.GetProperty("action").GetString()!;
   Actions.Add(action);Requests.Add(data);
   OnRequest?.Invoke(data);
-  string reply=action is "cancel-auth" or "logout" or "cancel" or "forget" ? "{\"ok\":true}" : _replies.Dequeue();
+  string reply=action is "cancel-auth" or "logout" or "cancel" or "forget" or "pause" or "resume" ? "{\"ok\":true}" : _replies.Dequeue();
   return Task.FromResult(JsonDocument.Parse(reply));
  }
  public void Dispose(){}

@@ -1200,7 +1200,7 @@
                       <TextBlock Name="IncompleteBackupText" VerticalAlignment="Center" TextWrapping="Wrap" Foreground="{DynamicResource RiftWarningText}" />
                     </DockPanel>
                   </Border>
-                  <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" Focusable="False" Grid.Row="3">
+                  <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" Focusable="False" Grid.Row="3" Visibility="{Binding Visibility, ElementName=BackupList}">
                     <Grid MinWidth="980">
                       <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />

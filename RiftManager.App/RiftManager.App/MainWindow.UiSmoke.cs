@@ -78,6 +78,7 @@ public partial class MainWindow
         await Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
         await Task.Delay(250);
         UpdateLayout();
+        if (ContentTabs.Visibility == Visibility.Visible && ContentTabsShell.ActualWidth > HeaderLayout.ActualWidth + 1) throw new InvalidOperationException("Вкладки выходят за границу окна: " + name);
         if (ActualWidth <= 0 || ActualHeight <= 0 || PageHost.ActualWidth <= 0) throw new InvalidOperationException("Окно не прошло компоновку: " + name);
         var bitmap = new RenderTargetBitmap((int)Math.Ceiling(ActualWidth), (int)Math.Ceiling(ActualHeight), 96, 96, PixelFormats.Pbgra32);
         bitmap.Render(this);
