@@ -1,0 +1,44 @@
+name: Windows source-only UI verification
+on:
+  push:
+    branches: [codex/windows-ui-verification]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
+        with:
+          dotnet-version: 10.0.405
+      - name: Logic regression tests
+        shell: pwsh
+        run: |
+          foreach ($name in @('AuthRegression','PurchaseRegression','ResponsiveRegression','ImageQualityRegression','TransferRegression')) {
+            dotnet run --project "Tests/$name/$name.csproj" -c Release
+            if ($LASTEXITCODE -ne 0) { throw "Regression failed: $name" }
+          }
+      - name: Self-contained Windows x64 build
+        shell: pwsh
+        run: |
+          dotnet publish RiftManager.App/RiftManager.App.csproj -c Release -r win-x64 --self-contained true -o publish/windows-x64
+          if ($LASTEXITCODE -ne 0) { throw 'Windows publish failed' }
+      - name: Real WPF window and responsive rendering
+        shell: pwsh
+        run: |
+          $out = Join-Path $PWD 'checks/ui-windows'
+          $process = Start-Process 'publish/windows-x64/NetDeck.exe' -ArgumentList @('--ui-smoke', $out) -PassThru
+          if (-not $process.WaitForExit(120000)) { $process.Kill(); throw 'UI timed out' }
+          if ($process.ExitCode -ne 0) { if (Test-Path "$out/failure.txt") { Get-Content "$out/failure.txt" }; throw 'WPF UI check failed' }
+          if (-not (Test-Path "$out/ui-report.json")) { throw 'UI report missing' }
+          Get-Content "$out/ui-report.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: NetDeck-Windows-UI-262
+          path: |
+            checks/ui-windows/
+          retention-days: 7

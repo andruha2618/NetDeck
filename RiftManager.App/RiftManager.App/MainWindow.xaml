@@ -1,0 +1,1399 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:automation="clr-namespace:System.Windows.Automation;assembly=PresentationCore" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="RiftManager.App.MainWindow" Title="NetDeck" Icon="RiftLogo.png" Background="#141416" Foreground="{DynamicResource RiftText}" FontFamily="pack://application:,,,/Fonts/#Manrope" WindowStartupLocation="CenterScreen" RenderOptions.BitmapScalingMode="HighQuality" Width="1280" Height="820" MinWidth="640" MinHeight="480" FontSize="13">
+  <FrameworkElement.Resources>
+    <ResourceDictionary>
+      <Style x:Key="SidebarButton" TargetType="{x:Type TypeName=Button}" BasedOn="{StaticResource ResourceKey=RiftSidebarRow}">
+        <Setter Property="FrameworkElement.Height" Value="34" />
+        <Setter Property="Control.HorizontalContentAlignment" Value="Left" />
+        <Setter Property="FrameworkElement.Margin" Value="0,0,0,3" />
+        <Setter Property="Control.Background" Value="#00FFFFFF" />
+        <Setter Property="Control.Padding" Value="8,5" />
+        <Setter Property="Control.BorderThickness" Value="0" />
+        <Setter Property="Control.FontWeight" Value="Medium" />
+        <Setter Property="FrameworkElement.ToolTip" Value="{Binding Tag, RelativeSource={RelativeSource Self}}" />
+        <Setter Property="ToolTipService.InitialShowDelay" Value="250" />
+        <Setter Property="Control.FontSize" Value="12" />
+      </Style>
+      <Style x:Key="SectionTitle" TargetType="{x:Type TypeName=TextBlock}">
+        <Setter Property="TextBlock.FontSize" Value="30" />
+        <Setter Property="TextBlock.FontWeight" Value="Bold" />
+        <Setter Property="FrameworkElement.Margin" Value="0,0,0,7" />
+      </Style>
+      <Style x:Key="MutedText" TargetType="{x:Type TypeName=TextBlock}">
+        <Setter Property="TextBlock.Foreground" Value="{DynamicResource RiftMuted}" />
+        <Setter Property="TextBlock.TextWrapping" Value="Wrap" />
+        <Setter Property="FrameworkElement.Margin" Value="0,0,0,16" />
+      </Style>
+      <Style x:Key="Card" TargetType="{x:Type TypeName=Border}">
+        <Setter Property="Border.Background" Value="{DynamicResource RiftSurface}" />
+        <Setter Property="Border.BorderBrush" Value="{DynamicResource RiftBorder}" />
+        <Setter Property="Border.BorderThickness" Value="0" />
+        <Setter Property="Border.CornerRadius" Value="15" />
+        <Setter Property="Border.Padding" Value="14" />
+        <Setter Property="FrameworkElement.Margin" Value="0,0,0,12" />
+      </Style>
+      <DataTemplate x:Key="DeviceItemTemplate">
+        <StackPanel>
+          <TextBlock FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Text="{Binding Path=Name}" />
+          <TextBlock FontSize="11" Foreground="{DynamicResource RiftMuted}" TextTrimming="CharacterEllipsis">
+            <TextBlock.Text>
+              <MultiBinding StringFormat="{}{0} · iOS {1}">
+                <Binding Path="ModelName" />
+                <Binding Path="SystemVersion" />
+              </MultiBinding>
+            </TextBlock.Text>
+          </TextBlock>
+        </StackPanel>
+      </DataTemplate>
+      <DataTemplate x:Key="CompactDeviceItemTemplate">
+        <TextBlock FontSize="12" FontWeight="Medium" TextTrimming="CharacterEllipsis" Text="{Binding Name}" ToolTip="{Binding DisplayName}" />
+      </DataTemplate>
+      <Style x:Key="DeviceSelector" TargetType="{x:Type TypeName=ComboBox}">
+        <Setter Property="Control.Background" Value="{DynamicResource RiftSurface}" />
+        <Setter Property="Control.BorderBrush" Value="{DynamicResource RiftBorder}" />
+        <Setter Property="Control.Foreground" Value="{DynamicResource RiftText}" />
+        <Setter Property="ItemsControl.ItemContainerStyle">
+          <Setter.Value>
+            <Style TargetType="{x:Type TypeName=ComboBoxItem}">
+              <Setter Property="Control.Padding" Value="13,10" />
+              <Setter Property="Control.HorizontalContentAlignment" Value="Stretch" />
+              <Setter Property="Control.Template">
+                <Setter.Value>
+                  <ControlTemplate TargetType="{x:Type TypeName=ComboBoxItem}">
+                    <Border Name="DeviceRow" CornerRadius="9" Padding="{TemplateBinding Control.Padding}" Background="#00FFFFFF" Margin="3,2">
+                      <ContentPresenter ClipToBounds="True" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                      <Trigger Property="UIElement.IsMouseOver" Value="True">
+                        <Setter TargetName="DeviceRow" Value="{DynamicResource RiftAccentSoft}" Property="Border.Background" />
+                      </Trigger>
+                      <Trigger Property="ListBoxItem.IsSelected" Value="True">
+                        <Setter TargetName="DeviceRow" Value="{DynamicResource RiftHover}" Property="Border.Background" />
+                      </Trigger>
+                    </ControlTemplate.Triggers>
+                  </ControlTemplate>
+                </Setter.Value>
+              </Setter>
+            </Style>
+          </Setter.Value>
+        </Setter>
+        <Setter Property="Control.Template">
+          <Setter.Value>
+            <ControlTemplate TargetType="{x:Type TypeName=ComboBox}">
+              <Grid>
+                <Border Name="DeviceShell" Background="{TemplateBinding Control.Background}" BorderBrush="{TemplateBinding Control.BorderBrush}" BorderThickness="1" CornerRadius="12" Padding="11,7">
+                  <Grid>
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="22" />
+                      <ColumnDefinition Width="*" />
+                      <ColumnDefinition Width="18" />
+                    </Grid.ColumnDefinitions>
+                    <Path Stroke="{DynamicResource RiftAccentText}" StrokeThickness="2" Stretch="Uniform" Width="17" Height="19" Data="{StaticResource ResourceKey=IconMobile}" />
+                    <ContentPresenter Grid.Column="1" VerticalAlignment="Center" Margin="7,0,8,0" TextElement.FontWeight="SemiBold" ClipToBounds="True" ContentTemplate="{StaticResource ResourceKey=CompactDeviceItemTemplate}" Content="{Binding Path=SelectedItem, RelativeSource={RelativeSource Mode=TemplatedParent}}" />
+                    <Path Grid.Column="2" Data="M3,5 L8,10 L13,5" Stroke="{DynamicResource RiftMuted}" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                  </Grid>
+                </Border>
+                <ToggleButton Focusable="False" IsChecked="{Binding Mode=TwoWay, Path=IsDropDownOpen, RelativeSource={RelativeSource Mode=TemplatedParent}}">
+                  <Control.Template>
+                    <ControlTemplate TargetType="{x:Type TypeName=ToggleButton}">
+                      <Border Background="#00FFFFFF" />
+                    </ControlTemplate>
+                  </Control.Template>
+                </ToggleButton>
+                <Popup Name="PART_Popup" IsOpen="{TemplateBinding ComboBox.IsDropDownOpen}" Placement="Bottom" AllowsTransparency="True" StaysOpen="False" VerticalOffset="5" PopupAnimation="Slide">
+                  <Border Background="{DynamicResource RiftSurface}" BorderBrush="{DynamicResource RiftBorder}" BorderThickness="1" CornerRadius="12" MinWidth="196" Padding="7" SnapsToDevicePixels="True">
+                    <ScrollViewer MaxHeight="280" VerticalScrollBarVisibility="Auto">
+                      <ItemsPresenter />
+                    </ScrollViewer>
+                  </Border>
+                </Popup>
+              </Grid>
+              <ControlTemplate.Triggers>
+                <Trigger Property="UIElement.IsMouseOver" Value="True">
+                  <Setter TargetName="DeviceShell" Value="{DynamicResource RiftBlue}" Property="Border.BorderBrush" />
+                </Trigger>
+                <Trigger Property="UIElement.IsKeyboardFocusWithin" Value="True">
+                  <Setter TargetName="DeviceShell" Value="{DynamicResource RiftBlue}" Property="Border.BorderBrush" />
+                </Trigger>
+              </ControlTemplate.Triggers>
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+      </Style>
+    </ResourceDictionary>
+  </FrameworkElement.Resources>
+  <Grid Name="LayoutRoot" ClipToBounds="True">
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Name="SidebarColumn" Width="246" />
+      <ColumnDefinition Width="*" />
+    </Grid.ColumnDefinitions>
+    <Border Name="SidebarShell" Grid.Column="0" Background="{DynamicResource RiftSidebar}" BorderBrush="{DynamicResource RiftBorder}" BorderThickness="0" CornerRadius="0" Margin="10,10,0,10" ClipToBounds="True" TextElement.Foreground="#C8C8CC">
+      <Grid Name="SidebarLayout" Margin="8,12,8,8">
+        <Grid.RowDefinitions>
+          <RowDefinition Height="Auto" />
+          <RowDefinition Height="Auto" />
+          <RowDefinition Height="*" />
+          <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <Button Name="SidebarCollapse" Content="‹  Свернуть панель" ToolTip="Свернуть или развернуть панель" Grid.Row="0" Margin="0,0,0,18" MinWidth="0" Padding="4" FontSize="11" HorizontalAlignment="Right" Click="ToggleSidebar" VerticalAlignment="Center" Width="30" Height="30" Foreground="#C8C8CC" Background="#202022" />
+        <Grid Name="SidebarBrand" Margin="4,22,34,26" Row="0">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="0" />
+            <ColumnDefinition Width="*" />
+          </Grid.ColumnDefinitions>
+          <Path Data="{StaticResource IconDevices}" Stroke="{DynamicResource RiftText}" StrokeThickness="1.7" Stretch="Uniform" Width="22" Height="22" Margin="0" Grid.Column="0" Visibility="Collapsed" />
+          <StackPanel Name="SidebarBrandLabels" VerticalAlignment="Center" Grid.Column="1" Margin="0">
+            <TextBlock Text="NetDeck" FontWeight="Bold" FontSize="22" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" Foreground="#FFFFFF" />
+          </StackPanel>
+        </Grid>
+        <Border BorderBrush="{DynamicResource RiftBorder}" BorderThickness="0,1,0,0" Padding="6,16,6,0" Margin="0,14,0,0" Visibility="Collapsed">
+          <StackPanel HorizontalAlignment="Center">
+            <TextBlock Name="SidebarDeviceName" Text="Нет устройства" FontWeight="SemiBold" FontSize="13" TextTrimming="CharacterEllipsis" MaxWidth="190" HorizontalAlignment="Center" Visibility="Collapsed" />
+            <Image Name="SidebarPhoneImage" Source="RiftOverviewPhone.png" Width="48" Height="94" Stretch="Uniform" Visibility="Collapsed" Margin="0,8,0,4" />
+            <TextBlock Name="SidebarDeviceStatus" Text="Подключите iPhone" Foreground="{DynamicResource RiftMuted}" FontSize="11" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" Visibility="Collapsed" />
+          </StackPanel>
+        </Border>
+        <TextBlock Name="SidebarHeading" Text="ВАШ IPHONE" FontSize="11" FontWeight="SemiBold" Foreground="#818187" Margin="10,0,0,12" Grid.Row="1" />
+        <ScrollViewer Name="SidebarScroller" Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0" CanContentScroll="False" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+          <Grid Name="SidebarNav">
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="*" />
+              <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <Button Style="{StaticResource SidebarButton}" Tag="Overview" ToolTip="Обзор" HorizontalAlignment="Stretch" MinWidth="0" ClipToBounds="True" automation:AutomationProperties.Name="Обзор" Click="Navigate" Grid.Row="0" Height="40" FontSize="13" Foreground="#C8C8CC">
+              <Grid>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="22" />
+                  <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Path Data="{StaticResource IconGrid}" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Stretch="Uniform" Width="18" Height="18" Margin="0" Grid.Column="0" Stroke="{Binding Path=Foreground, RelativeSource={RelativeSource AncestorType={x:Type Button}}}" />
+                <TextBlock Text="Обзор" Tag="SidebarLabel" Grid.Column="1" Margin="8,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
+              </Grid>
+            </Button>
+            <Button Style="{StaticResource SidebarButton}" Tag="Content" ToolTip="Приложения" HorizontalAlignment="Stretch" MinWidth="0" ClipToBounds="True" automation:AutomationProperties.Name="Содержимое" Click="Navigate" Grid.Row="1" Height="40" FontSize="13" Foreground="#C8C8CC">
+              <Grid>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="22" />
+                  <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Path Data="{StaticResource IconFolder}" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Stretch="Uniform" Width="18" Height="18" Margin="0" Grid.Column="0" Stroke="{Binding Path=Foreground, RelativeSource={RelativeSource AncestorType={x:Type Button}}}" />
+                <TextBlock Text="Приложения" Tag="SidebarLabel" Grid.Column="1" Margin="8,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
+              </Grid>
+            </Button>
+            <Button Style="{StaticResource SidebarButton}" Tag="Downloads" ToolTip="Загрузки" HorizontalAlignment="Stretch" MinWidth="0" ClipToBounds="True" automation:AutomationProperties.Name="Загрузки" Click="Navigate" Grid.Row="2" Height="40" FontSize="13" Foreground="#C8C8CC">
+              <Grid>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="22" />
+                  <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Path Data="{StaticResource IconDownload}" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Stretch="Uniform" Width="18" Height="18" Margin="0" Grid.Column="0" Stroke="{Binding Path=Foreground, RelativeSource={RelativeSource AncestorType={x:Type Button}}}" />
+                <TextBlock Text="Загрузки" Tag="SidebarLabel" Grid.Column="1" Margin="8,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
+              </Grid>
+            </Button>
+            <Button Style="{StaticResource SidebarButton}" Tag="Backups" ToolTip="Резервные копии" HorizontalAlignment="Stretch" MinWidth="0" ClipToBounds="True" automation:AutomationProperties.Name="Резервные копии" Click="Navigate" Grid.Row="4" Height="40" FontSize="13" Foreground="#C8C8CC">
+              <Grid>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="22" />
+                  <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Path Data="{StaticResource IconBackup}" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Stretch="Uniform" Width="18" Height="18" Margin="0" Grid.Column="0" Stroke="{Binding Path=Foreground, RelativeSource={RelativeSource AncestorType={x:Type Button}}}" />
+                <TextBlock Text="Резервные копии" Tag="SidebarLabel" Grid.Column="1" Margin="8,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
+              </Grid>
+            </Button>
+            <Button Style="{StaticResource SidebarButton}" Tag="Settings" ToolTip="Настройки" HorizontalAlignment="Stretch" MinWidth="0" ClipToBounds="True" automation:AutomationProperties.Name="Настройки" Click="Navigate" Grid.Row="6" Height="40" FontSize="13" Foreground="#C8C8CC" VerticalAlignment="Bottom">
+              <Grid>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="22" />
+                  <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Path Data="{StaticResource IconSettings}" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Stretch="Uniform" Width="18" Height="18" Margin="0" Grid.Column="0" Stroke="{Binding Path=Foreground, RelativeSource={RelativeSource AncestorType={x:Type Button}}}" />
+                <TextBlock Text="Настройки" Tag="SidebarLabel" Grid.Column="1" Margin="8,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
+              </Grid>
+            </Button>
+            <Button Style="{StaticResource SidebarButton}" Tag="InstallIPA" ToolTip="Установка IPA" HorizontalAlignment="Stretch" MinWidth="0" ClipToBounds="True" automation:AutomationProperties.Name="Содержимое" Click="InstallLocal" Grid.Row="3" Height="40" FontSize="13" Foreground="#C8C8CC">
+              <Grid>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="22" />
+                  <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Path Data="{StaticResource IconDownload}" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Stretch="Uniform" Width="18" Height="18" Margin="0" Grid.Column="0" Stroke="{Binding Path=Foreground, RelativeSource={RelativeSource AncestorType={x:Type Button}}}" />
+                <TextBlock Text="Установка IPA" Tag="SidebarLabel" Grid.Column="1" Margin="8,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
+              </Grid>
+            </Button>
+          </Grid>
+        </ScrollViewer>
+      </Grid>
+    </Border>
+    <Border Name="WorkspaceTablet" Grid.Column="1" Background="{DynamicResource RiftCanvas}" CornerRadius="24" Margin="4,10,10,10" Padding="0" ClipToBounds="True">
+      <Grid Name="MainContentGrid" Column="1" Margin="32,27,32,24">
+        <Grid.RowDefinitions>
+          <RowDefinition Height="Auto" />
+          <RowDefinition Height="Auto" />
+          <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <Border Name="HeaderBar" Grid.Row="0" Background="Transparent" BorderBrush="{DynamicResource RiftBorder}" BorderThickness="0" Margin="0,0,0,10" Padding="0,0,0,8">
+          <Grid Name="HeaderLayout" MinHeight="34">
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Name="HeaderBreadcrumb" Text="NETDECK  /  ВАШ IPHONE" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource RiftMuted}" VerticalAlignment="Center" />
+            <Border Name="ContentTabsShell" Grid.Column="0" Background="{DynamicResource RiftSurfaceSecondary}" CornerRadius="22" Margin="0,0,12,0" VerticalAlignment="Center" HorizontalAlignment="Stretch" Visibility="{Binding Visibility, ElementName=ContentTabs}">
+              <UniformGrid Name="ContentTabs" Visibility="Collapsed" VerticalAlignment="Center" Margin="3" Columns="4">
+                <Button Name="ContentAppsTab" Tag="Applications" Style="{StaticResource RiftSegmentButton}" Margin="0" MinHeight="28" Padding="8,4" FontSize="12" HorizontalContentAlignment="Stretch" ClipToBounds="True" ToolTip="Приложения" Click="ContentTabClicked">
+                  <Grid>
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="Auto" />
+                      <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Path Data="{StaticResource IconGrid}" StrokeThickness="1.7" Stretch="Uniform" Width="14" Height="14" Margin="0,0,6,0" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                    <TextBlock Text="Приложения" VerticalAlignment="Center" Grid.Column="1" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" TextAlignment="Center" />
+                  </Grid>
+                </Button>
+                <Button Name="ContentFilesTab" Tag="Files" Style="{StaticResource RiftSegmentButton}" Margin="0" MinHeight="28" Padding="8,4" FontSize="12" HorizontalContentAlignment="Stretch" ClipToBounds="True" ToolTip="Файлы" Click="ContentTabClicked">
+                  <Grid>
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="Auto" />
+                      <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Path Data="{StaticResource IconFolder}" StrokeThickness="1.7" Stretch="Uniform" Width="14" Height="14" Margin="0,0,6,0" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                    <TextBlock Text="Файлы" VerticalAlignment="Center" Grid.Column="1" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" TextAlignment="Center" />
+                  </Grid>
+                </Button>
+                <Button Name="ContentPhotosTab" Tag="Photos" Style="{StaticResource RiftSegmentButton}" Margin="0" MinHeight="28" Padding="8,4" FontSize="12" HorizontalContentAlignment="Stretch" ClipToBounds="True" ToolTip="Фото" Click="ContentTabClicked">
+                  <Grid>
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="Auto" />
+                      <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Path Data="{StaticResource IconPhoto}" StrokeThickness="1.7" Stretch="Uniform" Width="14" Height="14" Margin="0,0,6,0" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                    <TextBlock Text="Фото" VerticalAlignment="Center" Grid.Column="1" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" TextAlignment="Center" />
+                  </Grid>
+                </Button>
+                <Button Name="ContentVideosTab" Tag="Videos" Style="{StaticResource RiftSegmentButton}" Margin="0" MinHeight="28" Padding="8,4" FontSize="12" HorizontalContentAlignment="Stretch" ClipToBounds="True" ToolTip="Видео" Click="ContentTabClicked">
+                  <Grid>
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="Auto" />
+                      <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Path Data="{StaticResource IconVideo}" StrokeThickness="1.7" Stretch="Uniform" Width="14" Height="14" Margin="0,0,6,0" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                    <TextBlock Text="Видео" VerticalAlignment="Center" Grid.Column="1" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" TextAlignment="Center" />
+                  </Grid>
+                </Button>
+              </UniformGrid>
+            </Border>
+            <ComboBox Name="DevicePicker" Grid.Column="1" Width="270" ItemTemplate="{StaticResource DeviceItemTemplate}" Style="{StaticResource DeviceSelector}" MinHeight="34" SelectionChanged="DeviceChanged" />
+            <Button Name="OperationsButton" Grid.Column="2" VerticalAlignment="Center" Margin="8,0,0,0" Padding="8" ToolTip="Центр операций" Height="32" MinHeight="32" Width="32" Click="ToggleOperations">
+              <Path Data="{StaticResource IconOperations}" StrokeThickness="1.7" Stretch="Uniform" Width="18" Height="18" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+            </Button>
+          </Grid>
+        </Border>
+        <Grid Row="1" Margin="0,0,0,10">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="Auto" />
+          </Grid.ColumnDefinitions>
+          <TextBlock Name="PageTitle" FontSize="22" FontWeight="Bold" Text="Обзор" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,12,0" ToolTip="{Binding Path=Text, RelativeSource={RelativeSource Mode=Self}}" />
+          <Popup Name="OperationsPopup" Placement="Bottom" HorizontalOffset="-260" VerticalOffset="8" AllowsTransparency="True" StaysOpen="False" PopupAnimation="Slide" PlacementTarget="{Binding ElementName=OperationsButton}">
+            <Border Padding="10" Background="#00FFFFFF">
+              <Border Name="OperationsSurface" MaxHeight="450" Padding="18" Background="{DynamicResource RiftSurface}" BorderBrush="{DynamicResource RiftBorder}" BorderThickness="1" CornerRadius="18" Width="320">
+                <StackPanel>
+                  <Grid Margin="0,0,0,13">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="*" />
+                      <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="Операции" FontWeight="Bold" FontSize="18" VerticalAlignment="Center" />
+                    <Button Grid.Column="1" Content="Показать все" Foreground="{DynamicResource RiftAccentText}" BorderThickness="0" Background="#00FFFFFF" Padding="7,4" Margin="0" Click="ShowAllOperations" />
+                  </Grid>
+                  <TextBlock Name="OperationsEmpty" Text="Операций пока нет" Foreground="{DynamicResource RiftMuted}" Margin="0,12,0,10" />
+                  <ScrollViewer Name="OperationsScroller" MaxHeight="340" VerticalScrollBarVisibility="Auto">
+                    <ItemsControl Name="OperationsList">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                          <Border BorderBrush="{DynamicResource RiftBorder}" BorderThickness="0,0,0,1" Padding="0,8,0,14" Margin="0,0,0,8">
+                            <StackPanel>
+                              <Grid>
+                                <Grid.ColumnDefinitions>
+                                  <ColumnDefinition Width="48" />
+                                  <ColumnDefinition Width="*" />
+                                  <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Border Width="40" Height="40" CornerRadius="9" Background="{DynamicResource RiftAccentSoft}" VerticalAlignment="Top">
+                                  <Grid>
+                                    <Path Data="{StaticResource IconDownload}" Stroke="{DynamicResource RiftAccentText}" StrokeThickness="1.8" Width="21" Height="21" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    <Image Width="40" Height="40" Stretch="UniformToFill" Source="{Binding Mode=OneWay, Path=Icon}" />
+                                  </Grid>
+                                </Border>
+                                <StackPanel Grid.Column="1" Margin="0,0,8,0">
+                                  <TextBlock FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Text="{Binding Path=Name}" ToolTip="{Binding Path=Name}" />
+                                  <TextBlock Foreground="{DynamicResource RiftMuted}" FontSize="12" Margin="0,2,0,0" Text="{Binding Path=Status}" />
+                                </StackPanel>
+                                <Button Grid.Column="2" Content="✕" Width="30" Height="30" Padding="0" Margin="0" ToolTip="Отменить загрузку" Tag="{Binding}" Visibility="{Binding Mode=OneWay, Path=CancelVisibility}" Click="CancelDownload" />
+                              </Grid>
+                              <ProgressBar Height="6" Margin="48,10,0,5" Minimum="0" Maximum="100" Value="{Binding Mode=OneWay, Path=Percent}" IsIndeterminate="{Binding Mode=OneWay, Path=IsProgressUnknown}" Visibility="{Binding Mode=OneWay, Path=ProgressVisibility}" />
+                              <TextBlock FontSize="11" Foreground="{DynamicResource RiftMuted}" Margin="48,0,0,0" TextTrimming="CharacterEllipsis" Text="{Binding Mode=OneWay, Path=OperationDetail}" />
+                            </StackPanel>
+                          </Border>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </ScrollViewer>
+                </StackPanel>
+              </Border>
+            </Border>
+          </Popup>
+          <Button Name="HeaderAccountButton" Grid.Column="2" Content="Войти" Margin="0" Style="{StaticResource PrimaryButton}" Height="32" MinHeight="32" MinWidth="100" Padding="12,5" Click="HeaderAccountClicked" />
+        </Grid>
+        <Grid Name="PageHost" Row="2" ClipToBounds="True">
+          <ScrollViewer Name="OverviewPage" VerticalScrollBarVisibility="Auto" Focusable="False" HorizontalScrollBarVisibility="Disabled">
+            <Border Background="{DynamicResource RiftSurface}" CornerRadius="20" Padding="22" MinHeight="580">
+              <StackPanel MinWidth="0">
+                <Border Background="Transparent" BorderThickness="0" MinHeight="0" Style="{StaticResource Card}" Padding="0" Margin="0,0,0,18">
+                  <Grid Name="OverviewHeroGrid">
+                    <Grid.RowDefinitions>
+                      <RowDefinition Height="Auto" />
+                      <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="200" />
+                      <ColumnDefinition Width="0" />
+                      <ColumnDefinition Width="*" MinWidth="0" />
+                      <ColumnDefinition Width="290" />
+                    </Grid.ColumnDefinitions>
+                    <Grid Name="OverviewPhoneHost" Column="0" ZIndex="2" MinHeight="0">
+                      <Image Name="OverviewHeroPhone" Source="RiftOverviewPhone.png" Stretch="Uniform" Visibility="Collapsed" Opacity="0" HorizontalAlignment="Center" VerticalAlignment="Center" Width="176" Height="350" />
+                      <Border Name="OverviewHeroDisconnected" Background="{DynamicResource RiftSurfaceSecondary}" BorderBrush="{DynamicResource RiftBorder}" BorderThickness="1" CornerRadius="18" HorizontalAlignment="Center" VerticalAlignment="Center" Width="176" Height="350">
+                        <StackPanel VerticalAlignment="Center" Margin="10">
+                          <Path Data="{StaticResource IconMobile}" Stroke="{DynamicResource RiftMuted}" StrokeThickness="1.7" Width="42" Height="54" Stretch="Uniform" HorizontalAlignment="Center" />
+                          <TextBlock Text="Нет подключения" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,16,0,7" TextAlignment="Center" TextWrapping="Wrap" />
+                          <TextBlock Text="Подключите iPhone или iPad по USB" FontSize="11" Foreground="{DynamicResource RiftMuted}" TextAlignment="Center" TextWrapping="Wrap" />
+                        </StackPanel>
+                      </Border>
+                    </Grid>
+                    <StackPanel Name="OverviewHeroPanels" Grid.Column="0" ZIndex="1" VerticalAlignment="Center" Visibility="Collapsed" Opacity="0" Margin="8,0,10,0" Width="0" Height="0" IsHitTestVisible="False">
+                      <Grid Name="OverviewHeroPanelApplications" Width="250" Height="75" Margin="0,0,0,18" Opacity="0">
+                        <Image Source="RiftConnectionApplications.png" Width="250" Height="75" Stretch="Uniform" />
+                        <Border Width="61" Height="61" Margin="2,0,0,0" HorizontalAlignment="Left" VerticalAlignment="Center" Background="#F7F8FA" CornerRadius="11">
+                          <Path Data="M17,47 L34,13 M25,13 L44,47 M13,36 L43,36" Stroke="#1C1D20" StrokeThickness="5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
+                        </Border>
+                      </Grid>
+                      <Image Name="OverviewHeroPanelFiles" Source="RiftConnectionFiles.png" Width="250" Height="75" Stretch="Uniform" Margin="0,0,0,18" Opacity="0" />
+                      <Image Name="OverviewHeroPanelBackups" Source="RiftConnectionBackups.png" Width="250" Height="75" Stretch="Uniform" Margin="0,0,0,18" Opacity="0" />
+                      <Image Name="OverviewHeroPanelDownloads" Source="RiftConnectionDownloads.png" Width="250" Height="75" Stretch="Uniform" Opacity="0" />
+                    </StackPanel>
+                    <StackPanel Name="OverviewInformationPanel" Grid.Column="2" Margin="24,12,24,12" VerticalAlignment="Center">
+                      <TextBlock Name="OverviewDeviceName" Text="NetDeck" FontSize="26" FontWeight="Bold" TextTrimming="CharacterEllipsis" Margin="0,0,0,8" />
+                      <TextBlock Name="OverviewDeviceMeta" Text="Подключите iPhone или iPad, чтобы начать работу." FontSize="13" Foreground="{DynamicResource RiftMuted}" TextWrapping="Wrap" Margin="0,0,0,18" />
+                      <Grid Margin="0,0,0,12">
+                        <Grid.ColumnDefinitions>
+                          <ColumnDefinition Width="20" />
+                          <ColumnDefinition Width="112" />
+                          <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Path Data="{StaticResource IconUser}" Stroke="{DynamicResource RiftMuted}" StrokeThickness="1.7" Width="16" Height="16" Stretch="Uniform" />
+                        <TextBlock Grid.Column="1" Text="Имя" Foreground="{DynamicResource RiftMuted}" FontSize="13" Margin="8,0,0,0" />
+                        <TextBlock Name="OverviewUserName" Grid.Column="2" Text="—" FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                      </Grid>
+                      <Grid Margin="0,0,0,12">
+                        <Grid.ColumnDefinitions>
+                          <ColumnDefinition Width="20" />
+                          <ColumnDefinition Width="112" />
+                          <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Path Data="{StaticResource IconMobile}" Stroke="{DynamicResource RiftMuted}" StrokeThickness="1.7" Width="16" Height="16" Stretch="Uniform" />
+                        <TextBlock Grid.Column="1" Text="Модель" Foreground="{DynamicResource RiftMuted}" FontSize="13" Margin="8,0,0,0" />
+                        <TextBlock Name="OverviewModel" Grid.Column="2" Text="—" FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                      </Grid>
+                      <Grid Margin="0,0,0,12">
+                        <Grid.ColumnDefinitions>
+                          <ColumnDefinition Width="20" />
+                          <ColumnDefinition Width="112" />
+                          <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Path Data="{StaticResource IconInfo}" Stroke="{DynamicResource RiftMuted}" StrokeThickness="1.7" Width="16" Height="16" Stretch="Uniform" />
+                        <TextBlock Grid.Column="1" Text="Версия iOS" Foreground="{DynamicResource RiftMuted}" FontSize="13" Margin="8,0,0,0" />
+                        <TextBlock Name="OverviewIOS" Grid.Column="2" Text="—" FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                      </Grid>
+                      <Grid Margin="0,0,0,12">
+                        <Grid.ColumnDefinitions>
+                          <ColumnDefinition Width="20" />
+                          <ColumnDefinition Width="112" />
+                          <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Path Data="{StaticResource IconInfo}" Stroke="{DynamicResource RiftMuted}" StrokeThickness="1.7" Width="16" Height="16" Stretch="Uniform" />
+                        <TextBlock Grid.Column="1" Text="Идентификатор" Foreground="{DynamicResource RiftMuted}" FontSize="13" Margin="8,0,0,0" />
+                        <TextBlock Name="OverviewProductType" Grid.Column="2" Text="—" FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                      </Grid>
+                      <TextBlock Name="OverviewDeviceId" Text="UDID: —" Foreground="{DynamicResource RiftMuted}" TextTrimming="CharacterEllipsis" FontSize="12" Margin="0,2,0,12" />
+                      <TextBlock Name="DeviceSummary" Text="Проверка подключения…" Foreground="{DynamicResource RiftAccentText}" TextWrapping="Wrap" FontSize="12" Margin="0,0,0,14" />
+                      <TextBlock Name="OverviewAccount" Text="Войдите для работы с App Store." TextWrapping="Wrap" Foreground="{DynamicResource RiftMuted}" Margin="0,0,0,8" Visibility="Collapsed" />
+                    </StackPanel>
+                    <UniformGrid Name="OverviewMetrics" Grid.Column="3" VerticalAlignment="Center" Margin="16,0,0,0" Columns="1">
+                      <Border Style="{StaticResource Card}" MinHeight="0" Padding="14,18" Margin="0,0,0,10" Background="Transparent" BorderBrush="{DynamicResource RiftBorder}" BorderThickness="1,0,0,0" CornerRadius="0">
+                        <StackPanel>
+                          <TextBlock Text="Хранилище" FontWeight="SemiBold" FontSize="13" Margin="0,0,0,10" />
+                          <StackPanel Orientation="Horizontal" VerticalAlignment="Bottom">
+                            <TextBlock Name="OverviewStorageUsed" Text="—" FontSize="27" FontWeight="Bold" />
+                            <TextBlock Name="OverviewStorageTotal" Text="Данные недоступны" FontSize="11" Foreground="{DynamicResource RiftMuted}" Margin="9,14,0,0" />
+                          </StackPanel>
+                          <ProgressBar Name="OverviewStorageProgress" Minimum="0" Maximum="100" Value="0" Height="8" Margin="0,18,0,10" />
+                          <TextBlock Name="OverviewStorageFree" Text="Свободное место: —" FontSize="11" Foreground="{DynamicResource RiftMuted}" />
+                        </StackPanel>
+                      </Border>
+                      <Border Style="{StaticResource Card}" MinHeight="0" Padding="14,18" Margin="0,0,0,10" Background="Transparent" BorderBrush="{DynamicResource RiftBorder}" BorderThickness="1,0,0,0" CornerRadius="0">
+                        <StackPanel>
+                          <TextBlock Text="Аккумулятор" FontWeight="SemiBold" FontSize="13" Margin="0,0,0,10" />
+                          <TextBlock Name="OverviewBatteryPercent" Text="—" FontSize="27" FontWeight="Bold" />
+                          <ProgressBar Name="OverviewBatteryProgress" Minimum="0" Maximum="100" Value="0" Height="8" Margin="0,16,0,9" Foreground="{DynamicResource RiftSuccess}" />
+                          <TextBlock Text="Уровень заряда устройства" FontSize="11" Foreground="{DynamicResource RiftMuted}" />
+                        </StackPanel>
+                      </Border>
+                    </UniformGrid>
+                  </Grid>
+                </Border>
+                <TextBlock Text="Приложения и данные" FontSize="16" FontWeight="SemiBold" Margin="0,14,0,14" />
+                <UniformGrid Name="OverviewShortcuts" Columns="3" Margin="0,0,0,20">
+                  <Button Style="{StaticResource RiftQuickAction}" Click="QuickApplications" Padding="12,16">
+                    <Grid>
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="32" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="20" />
+                      </Grid.ColumnDefinitions>
+                      <Path Data="{StaticResource IconMobile}" Stroke="{DynamicResource RiftText}" StrokeThickness="1.7" Width="21" Height="21" Stretch="Uniform" />
+                      <StackPanel Grid.Column="1">
+                        <TextBlock Text="На iPhone" FontWeight="SemiBold" />
+                        <TextBlock Text="Установленные приложения" FontSize="11" Foreground="{DynamicResource RiftMuted}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                      </StackPanel>
+                      <TextBlock Grid.Column="2" Text="›" FontSize="22" Foreground="{DynamicResource RiftMuted}" VerticalAlignment="Center" />
+                    </Grid>
+                  </Button>
+                  <Button Style="{StaticResource RiftQuickAction}" Click="QuickAppleLibrary" Padding="12,16">
+                    <Grid>
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="32" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="20" />
+                      </Grid.ColumnDefinitions>
+                      <Path Data="{StaticResource IconApps}" Stroke="{DynamicResource RiftText}" StrokeThickness="1.7" Width="21" Height="21" Stretch="Uniform" />
+                      <StackPanel Grid.Column="1">
+                        <TextBlock Text="Apple ID" FontWeight="SemiBold" />
+                        <TextBlock Text="Библиотека покупок" FontSize="11" Foreground="{DynamicResource RiftMuted}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                      </StackPanel>
+                      <TextBlock Grid.Column="2" Text="›" FontSize="22" Foreground="{DynamicResource RiftMuted}" VerticalAlignment="Center" />
+                    </Grid>
+                  </Button>
+                  <Button Style="{StaticResource RiftQuickAction}" Click="QuickIpaLibrary" Padding="12,16">
+                    <Grid>
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="32" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="20" />
+                      </Grid.ColumnDefinitions>
+                      <Path Data="{StaticResource IconBackup}" Stroke="{DynamicResource RiftText}" StrokeThickness="1.7" Width="21" Height="21" Stretch="Uniform" />
+                      <StackPanel Grid.Column="1">
+                        <TextBlock Text="Архив IPA" FontWeight="SemiBold" />
+                        <TextBlock Text="Сохранённые приложения" FontSize="11" Foreground="{DynamicResource RiftMuted}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                      </StackPanel>
+                      <TextBlock Grid.Column="2" Text="›" FontSize="22" Foreground="{DynamicResource RiftMuted}" VerticalAlignment="Center" />
+                    </Grid>
+                  </Button>
+                </UniformGrid>
+                <Border BorderBrush="{DynamicResource RiftBorder}" BorderThickness="1" CornerRadius="12" Background="{DynamicResource RiftSurfaceSecondary}" Padding="16" Margin="0,0,0,18">
+                  <DockPanel>
+                    <Button DockPanel.Dock="Right" Content="Выбрать IPA…" Style="{StaticResource PrimaryButton}" Click="InstallLocal" />
+                    <StackPanel>
+                      <TextBlock Text="Перетащите IPA в окно" FontWeight="SemiBold" />
+                      <TextBlock Text="Проверка пакета и установка на выбранный iPhone" Foreground="{DynamicResource RiftMuted}" FontSize="11" TextWrapping="Wrap" Margin="0,4,12,0" />
+                    </StackPanel>
+                  </DockPanel>
+                </Border>
+                <Grid Name="OverviewLowerGrid" Margin="0,0,0,18">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="1.2*" />
+                    <ColumnDefinition Width="*" />
+                  </Grid.ColumnDefinitions>
+                  <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                  </Grid.RowDefinitions>
+                  <Border Name="OverviewAppsCard" Style="{StaticResource Card}" Margin="0,0,8,0" MinHeight="108" Background="Transparent" Padding="10" BorderBrush="{DynamicResource RiftBorder}" BorderThickness="1">
+                    <StackPanel>
+                      <DockPanel Margin="0,0,0,18">
+                        <Button Content="Все приложения →" DockPanel.Dock="Right" MinHeight="32" Padding="12,5" Click="QuickApplications" />
+                        <TextBlock Text="Установленные приложения" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" />
+                      </DockPanel>
+                      <ItemsControl Name="OverviewInstalledPreview">
+                        <ItemsControl.ItemsPanel>
+                          <ItemsPanelTemplate>
+                            <WrapPanel />
+                          </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate>
+                            <StackPanel Width="68" Margin="0,0,12,10" ToolTip="{Binding Name}">
+                              <Image Width="40" Height="40" Stretch="Uniform" Source="{Binding Icon}" />
+                              <TextBlock FontSize="11" TextTrimming="CharacterEllipsis" Margin="0,7,0,0" TextAlignment="Center" Text="{Binding Name}" />
+                            </StackPanel>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                      <TextBlock Name="OverviewAppsEmpty" Text="Подключите iPhone, чтобы увидеть приложения." Foreground="{DynamicResource RiftMuted}" TextWrapping="Wrap" />
+                    </StackPanel>
+                  </Border>
+                  <Border Name="OverviewFilesCard" Grid.Column="1" Style="{StaticResource Card}" Margin="8,0,0,0" MinHeight="108" Background="Transparent" Padding="10" BorderBrush="{DynamicResource RiftBorder}" BorderThickness="1">
+                    <StackPanel>
+                      <DockPanel Margin="0,0,0,18">
+                        <Button Content="Все файлы →" DockPanel.Dock="Right" MinHeight="32" Padding="12,5" Click="QuickFiles" />
+                        <TextBlock Text="Фото и файлы" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" />
+                      </DockPanel>
+                      <TextBlock Text="Содержимое устройства доступно в разделе «Файлы»." Foreground="{DynamicResource RiftMuted}" TextWrapping="Wrap" />
+                      <Button Content="Открыть содержимое" HorizontalAlignment="Left" Margin="0,18,0,0" Click="QuickFiles" />
+                    </StackPanel>
+                  </Border>
+                </Grid>
+                <Border Style="{StaticResource Card}" Background="Transparent" Padding="0" Margin="0,0,0,18">
+                  <StackPanel>
+                    <TextBlock Text="Активность" FontWeight="SemiBold" FontSize="16" Margin="0,0,0,15" />
+                    <TextBlock Name="OverviewActivity" Text="Операций пока нет" Foreground="{DynamicResource RiftMuted}" TextWrapping="Wrap" />
+                  </StackPanel>
+                </Border>
+              </StackPanel>
+            </Border>
+          </ScrollViewer>
+          <ScrollViewer Name="ApplicationsPage" Visibility="Collapsed" VerticalScrollBarVisibility="Disabled" Focusable="False" HorizontalScrollBarVisibility="Disabled" VerticalContentAlignment="Stretch">
+            <Grid Name="ApplicationsPageLayout" MinWidth="0">
+              <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+              </Grid.RowDefinitions>
+              <TextBlock Name="ApplicationsPageIntro" Style="{StaticResource MutedText}" Text="Управляйте приложениями на устройстве и в своей библиотеке." Margin="0,0,0,8" FontSize="12" Grid.Row="0" />
+              <Grid Name="ApplicationsModeBar" Margin="0,0,0,8" Row="1">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*" />
+                  <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Border Background="{DynamicResource RiftSurfaceSecondary}" CornerRadius="22" HorizontalAlignment="Left" Grid.Row="1" Margin="0">
+                  <WrapPanel Orientation="Horizontal" Margin="4">
+                    <Button Name="InstalledModeButton" Content="На устройстве" MinHeight="28" Padding="10,4" Style="{StaticResource RiftSegmentButton}" Margin="0" FontSize="12" Click="ShowInstalledMode" />
+                    <Button Name="AppleIdModeButton" Content="Apple ID" MinHeight="28" Padding="10,4" Style="{StaticResource RiftSegmentButton}" Margin="0" FontSize="12" Click="ShowAppleIdMode" />
+                    <Button Name="ArchiveModeButton" Content="Архив IPA" MinHeight="30" Padding="12,5" Style="{StaticResource RiftSegmentButton}" Margin="0" FontSize="12" Click="ShowArchiveMode" />
+                  </WrapPanel>
+                </Border>
+                <Button Name="InspectorToggle" Grid.Column="1" Content="Сведения" ToolTip="Открыть или закрыть сведения о приложении" Margin="8,0,0,0" MinHeight="30" Padding="10,4" Click="ToggleApplicationInspector" />
+              </Grid>
+              <Grid Name="ApplicationsLayout" Row="2">
+                <Grid.RowDefinitions>
+                  <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*" />
+                  <ColumnDefinition Width="300" />
+                </Grid.ColumnDefinitions>
+                <Border Style="{StaticResource Card}" Margin="0" Padding="10" MinWidth="0">
+                  <Grid>
+                    <Grid Name="InstalledAppsPanel">
+                      <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                      </Grid.RowDefinitions>
+                      <DockPanel Grid.Row="0" Margin="0,0,0,6">
+                        <Button DockPanel.Dock="Right" Content="Обновить" Click="LoadInstalledApps" />
+                        <ComboBox Name="InstalledSort" DockPanel.Dock="Right" Width="145" Margin="0,0,8,0" SelectedIndex="0" SelectionChanged="SortInstalledApps">
+                          <ComboBoxItem Content="По названию" />
+                          <ComboBoxItem Content="По версии" />
+                        </ComboBox>
+                        <TextBox Name="InstalledAppsSearch" Tag="Поиск по приложениям…" ToolTip="Поиск по установленным приложениям" TextChanged="FilterInstalledApps" />
+                      </DockPanel>
+                      <TextBlock Name="InstalledAppsStatus" Text="Подключите iPhone, чтобы увидеть приложения." Foreground="{DynamicResource RiftMuted}" TextWrapping="Wrap" Grid.Row="1" Margin="0,0,0,6" FontSize="11" />
+                      <Border Background="{DynamicResource RiftSurfaceSecondary}" CornerRadius="9" Padding="12,9" Margin="0,0,0,4" Grid.Row="2">
+                        <Grid>
+                          <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="70" />
+                            <ColumnDefinition Width="95" />
+                            <ColumnDefinition Width="58" />
+                          </Grid.ColumnDefinitions>
+                          <TextBlock Text="НАЗВАНИЕ" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource RiftMuted}" />
+                          <TextBlock Grid.Column="1" Text="ВЕРСИЯ" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource RiftMuted}" />
+                          <TextBlock Grid.Column="2" Text="ADAM ID" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource RiftMuted}" />
+                          <TextBlock Grid.Column="3" Text="IPA" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource RiftMuted}" HorizontalAlignment="Center" />
+                        </Grid>
+                      </Border>
+                      <ListView Name="InstalledAppsList" ToolTip="Установленные приложения выбранного устройства" ScrollViewer.CanContentScroll="True" VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling" ScrollViewer.HorizontalScrollBarVisibility="Disabled" Grid.Row="3" Height="Auto" MinHeight="0" VerticalAlignment="Stretch" ScrollViewer.VerticalScrollBarVisibility="Auto" SelectionChanged="ApplicationSelectionChanged" SelectionMode="Extended">
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate>
+                            <Grid Margin="3,0">
+                              <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="44" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="70" />
+                                <ColumnDefinition Width="95" />
+                                <ColumnDefinition Width="58" />
+                              </Grid.ColumnDefinitions>
+                              <Border Width="40" Height="40" CornerRadius="9" Background="{DynamicResource RiftAccentSoft}" ClipToBounds="True">
+                                <Grid>
+                                  <Path Data="{StaticResource IconApps}" Stroke="{DynamicResource RiftAccentText}" StrokeThickness="1.8" Width="21" Height="21" Stretch="Uniform" />
+                                  <Image Width="40" Height="40" Stretch="UniformToFill" Source="{Binding Path=Icon}" />
+                                </Grid>
+                              </Border>
+                              <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="9,0,8,0">
+                                <TextBlock FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Text="{Binding Path=Name}" ToolTip="{Binding Path=Name}" />
+                                <TextBlock FontSize="11" Foreground="{DynamicResource RiftMuted}" TextTrimming="CharacterEllipsis" Text="{Binding Path=BundleId}" ToolTip="{Binding Path=BundleId}" />
+                              </StackPanel>
+                              <TextBlock Grid.Column="2" FontSize="11" Foreground="{DynamicResource RiftMuted}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Text="{Binding Path=Version}" />
+                              <TextBlock Grid.Column="3" FontSize="11" Foreground="{DynamicResource RiftMuted}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Text="{Binding Path=AdamIdText}" />
+                              <Button Grid.Column="4" Width="36" Height="36" MinHeight="36" Padding="7" Margin="0" HorizontalAlignment="Center" ToolTip="Скачать IPA в библиотеку" Tag="{Binding}" Click="DownloadInstalledRow">
+                                <Path Data="{StaticResource IconDownload}" Stroke="{DynamicResource RiftAccentText}" StrokeThickness="2" Stretch="Uniform" />
+                              </Button>
+                            </Grid>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ListView>
+                    </Grid>
+                    <Grid Name="AppleIdAppsPanel" Visibility="Collapsed">
+                      <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                      </Grid.RowDefinitions>
+                      <WrapPanel Margin="0,0,0,10" Visibility="Collapsed" Grid.Row="0">
+                        <Button Content="Импорт CSV iMazing…" MinHeight="32" Padding="12,5" Margin="0,0,8,6" Click="ImportHistoryCsv" />
+                        <Button Content="Экспорт списка…" MinHeight="32" Padding="12,5" Margin="0,0,8,6" Click="ExportHistoryCsv" />
+                      </WrapPanel>
+                      <TextBlock Name="AccountStatus" Text="Apple ID не подключён" Foreground="{DynamicResource RiftMuted}" Visibility="Collapsed" Grid.Row="1" Margin="0,0,0,6" FontSize="11" />
+                      <WrapPanel Margin="0,0,0,14" Visibility="Collapsed" Grid.Row="2">
+                        <Button Name="LoginButton" Content="Войти в Apple ID" Style="{StaticResource PrimaryButton}" Click="Login" />
+                        <Button Content="Выйти" Click="Logout" />
+                        <Button Content="Мои приложения" Click="LoadPurchases" />
+                      </WrapPanel>
+                      <DockPanel Grid.Row="3" Margin="0,0,0,6">
+                        <Button Name="LibraryToolsButton" DockPanel.Dock="Right" Content="…" Width="40" Margin="8,0,0,0" ToolTip="Действия с библиотекой" Click="OpenLibraryTools">
+                          <FrameworkElement.ContextMenu>
+                            <ContextMenu>
+                              <MenuItem Header="Импортировать список iMazing…" Click="ImportHistoryCsv" />
+                              <MenuItem Header="Экспортировать список приложений…" Click="ExportHistoryCsv" />
+                            </ContextMenu>
+                          </FrameworkElement.ContextMenu>
+                        </Button>
+                        <Button DockPanel.Dock="Right" ToolTip="Обновить библиотеку" Width="40" Margin="8,0,0,0" Click="LoadPurchases">
+                          <Path Data="{StaticResource IconReload}" StrokeThickness="1.7" Width="18" Height="18" Stretch="Uniform" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                        </Button>
+                        <TextBox Name="SearchInput" Tag="Поиск в моей библиотеке…" ToolTip="Поиск по названию, Bundle ID или Apple App ID в этой библиотеке" KeyDown="SearchKeyDown" TextChanged="FilterOwnedApps" />
+                      </DockPanel>
+                      <TextBlock Name="AppleAppsStatus" Text="Войдите в Apple ID для просмотра библиотеки и поиска." Foreground="{DynamicResource RiftMuted}" TextWrapping="Wrap" Grid.Row="4" Margin="0,0,0,6" FontSize="11" />
+                      <Border Background="{DynamicResource RiftSurfaceSecondary}" CornerRadius="9" Padding="12,10" Margin="0,0,0,4" Grid.Row="5">
+                        <Grid>
+                          <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="110" />
+                            <ColumnDefinition Width="72" />
+                            <ColumnDefinition Width="48" />
+                          </Grid.ColumnDefinitions>
+                          <TextBlock Text="Название" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource RiftMuted}" />
+                          <TextBlock Grid.Column="1" Text="Apple App ID" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource RiftMuted}" />
+                          <TextBlock Grid.Column="2" Text="На iPhone" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource RiftMuted}" />
+                          <TextBlock Grid.Column="3" Text="Загрузка" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource RiftMuted}" HorizontalAlignment="Center" />
+                        </Grid>
+                      </Border>
+                      <ListView Name="AppList" ToolTip="Приложения Apple ID" ScrollViewer.CanContentScroll="True" VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling" ScrollViewer.HorizontalScrollBarVisibility="Disabled" Grid.Row="6" Height="Auto" MinHeight="0" VerticalAlignment="Stretch" ScrollViewer.VerticalScrollBarVisibility="Auto" SelectionChanged="ApplicationSelectionChanged" SelectionMode="Extended">
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate>
+                            <Grid>
+                              <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="110" />
+                                <ColumnDefinition Width="72" />
+                                <ColumnDefinition Width="48" />
+                              </Grid.ColumnDefinitions>
+                              <Grid Margin="0,2,9,2">
+                                <Grid.ColumnDefinitions>
+                                  <ColumnDefinition Width="41" />
+                                  <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Border Width="32" Height="32" Background="{DynamicResource RiftSurfaceSecondary}" CornerRadius="7" HorizontalAlignment="Left" ClipToBounds="True">
+                                  <Image Stretch="UniformToFill" Source="{Binding Path=Icon}" />
+                                </Border>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                  <TextBlock FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Text="{Binding Path=Name}" ToolTip="{Binding Path=Name}" />
+                                  <TextBlock FontSize="11" Foreground="{DynamicResource RiftMuted}" TextTrimming="CharacterEllipsis" Margin="0,3,0,0" Text="{Binding App.BundleId}" />
+                                </StackPanel>
+                              </Grid>
+                              <TextBlock Grid.Column="1" Foreground="{DynamicResource RiftMuted}" TextTrimming="CharacterEllipsis" FontSize="12" Text="{Binding AdamId}" ToolTip="{Binding Path=Developer}" />
+                              <TextBlock Grid.Column="2" FontSize="12" Foreground="{DynamicResource RiftMuted}" TextTrimming="CharacterEllipsis" Text="{Binding InstalledText}" />
+                              <Button Grid.Column="3" Width="36" Height="36" MinHeight="36" Padding="7" Margin="0" HorizontalAlignment="Center" ToolTip="Скачать IPA в библиотеку" Tag="{Binding}" Click="DownloadStoreRow">
+                                <Path Data="{StaticResource IconDownload}" Stroke="{DynamicResource RiftAccentText}" StrokeThickness="2" Stretch="Uniform" />
+                              </Button>
+                            </Grid>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ListView>
+                    </Grid>
+                    <Grid Name="IpaArchivePanel" Visibility="Collapsed">
+                      <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                      </Grid.RowDefinitions>
+                      <DockPanel Margin="0,0,0,12">
+                        <Button DockPanel.Dock="Right" Content="Добавить IPA…" Click="ImportIpaArchive" />
+                        <Button DockPanel.Dock="Right" Content="Обновить" Click="RefreshIpaArchive" />
+                        <TextBox Name="IpaArchiveSearch" Tag="Поиск по архиву IPA…" TextChanged="FilterIpaArchive" />
+                      </DockPanel>
+                      <TextBlock Name="IpaArchiveStatus" Grid.Row="1" Text="Архив ещё не прочитан" Foreground="{DynamicResource RiftMuted}" Margin="0,0,0,12" />
+                      <ListView Name="IpaArchiveList" Grid.Row="2" SelectionMode="Extended" SelectionChanged="ArchiveSelectionChanged" ScrollViewer.HorizontalScrollBarVisibility="Disabled" VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling">
+                        <ListView.ItemTemplate>
+                          <DataTemplate>
+                            <Grid Margin="3,5">
+                              <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="48" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="90" />
+                                <ColumnDefinition Width="90" />
+                              </Grid.ColumnDefinitions>
+                              <Border Width="36" Height="36" CornerRadius="8" Background="{DynamicResource RiftAccentSoft}">
+                                <Path Data="{StaticResource IconApps}" Stroke="{DynamicResource RiftText}" StrokeThickness="1.7" Width="18" Height="18" Stretch="Uniform" />
+                              </Border>
+                              <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,12,0">
+                                <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" FontWeight="SemiBold" />
+                                <TextBlock Text="{Binding BundleId}" FontSize="11" Foreground="{DynamicResource RiftMuted}" TextTrimming="CharacterEllipsis" />
+                              </StackPanel>
+                              <TextBlock Grid.Column="2" Text="{Binding Version}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                              <TextBlock Grid.Column="3" Text="{Binding SizeText}" VerticalAlignment="Center" HorizontalAlignment="Right" Foreground="{DynamicResource RiftMuted}" />
+                            </Grid>
+                          </DataTemplate>
+                        </ListView.ItemTemplate>
+                      </ListView>
+                    </Grid>
+                  </Grid>
+                </Border>
+                <Border Name="ApplicationInspectorCard" Grid.Column="1" Style="{StaticResource Card}" Panel.ZIndex="5" Margin="8,0,0,0" Padding="12" BorderBrush="{DynamicResource RiftToastBorder}" BorderThickness="1">
+                  <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel>
+                      <DockPanel Margin="0,0,0,8">
+                        <Button Name="InspectorClose" DockPanel.Dock="Right" Content="×" Width="28" Height="28" MinHeight="28" Padding="0" Margin="0" ToolTip="Закрыть сведения" Click="CloseApplicationInspector" />
+                        <TextBlock Text="СВЕДЕНИЯ" FontSize="11" Foreground="{DynamicResource RiftMuted}" FontWeight="SemiBold" Margin="0,0,0,10" />
+                      </DockPanel>
+                      <Border Width="64" Height="64" CornerRadius="14" Background="{DynamicResource RiftAccentSoft}" HorizontalAlignment="Left" ClipToBounds="True" Margin="0,0,0,12">
+                        <Grid>
+                          <Path Data="{StaticResource IconApps}" Stroke="{DynamicResource RiftAccentText}" StrokeThickness="2" Width="30" Height="30" Stretch="Uniform" />
+                          <Image Name="InspectorIcon" Width="64" Height="64" Stretch="UniformToFill" />
+                        </Grid>
+                      </Border>
+                      <TextBlock Name="InspectorName" Text="Выберите приложение" FontSize="17" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,8" />
+                      <TextBlock Name="InspectorBundle" Text="Сведения и доступные действия появятся здесь." FontSize="11" Foreground="{DynamicResource RiftMuted}" TextWrapping="Wrap" Margin="0,0,0,18" />
+                      <Border Height="1" Background="{DynamicResource RiftBorder}" Margin="0,0,0,18" />
+                      <Grid Margin="0,0,0,18">
+                        <Grid.ColumnDefinitions>
+                          <ColumnDefinition Width="Auto" />
+                          <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                          <RowDefinition Height="Auto" />
+                          <RowDefinition Height="Auto" />
+                          <RowDefinition Height="Auto" />
+                          <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <TextBlock Text="Версия" Foreground="{DynamicResource RiftMuted}" Margin="0,0,14,9" />
+                        <TextBlock Name="InspectorVersion" Grid.Column="1" Text="—" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Grid.Row="1" Text="Разработчик" Foreground="{DynamicResource RiftMuted}" Margin="0,0,14,9" />
+                        <TextBlock Name="InspectorDeveloper" Grid.Row="1" Grid.Column="1" Text="—" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Grid.Row="2" Text="Adam ID" Foreground="{DynamicResource RiftMuted}" Margin="0,0,14,9" />
+                        <TextBlock Name="InspectorAdam" Grid.Row="2" Grid.Column="1" Text="—" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Grid.Row="3" Text="Библиотека" Foreground="{DynamicResource RiftMuted}" Margin="0,0,14,0" />
+                        <TextBlock Name="InspectorLibrary" Grid.Row="3" Grid.Column="1" Text="—" TextTrimming="CharacterEllipsis" ToolTip="{Binding Path=Text, RelativeSource={RelativeSource Mode=Self}}" />
+                      </Grid>
+                      <TextBlock Name="InspectorDetail" Text="" Foreground="{DynamicResource RiftMuted}" TextWrapping="Wrap" Margin="0,0,0,18" />
+                      <StackPanel Name="InspectorStoreActions" Visibility="Collapsed">
+                        <Button Content="Скачать в библиотеку" Style="{StaticResource PrimaryButton}" Margin="0,0,0,9" Click="DownloadSelected" />
+                        <Button Content="Скачать и установить" Margin="0,0,0,9" Click="DownloadAndInstall" />
+                        <Button Name="InspectorAcquireFree" Content="Получить бесплатно" Margin="0,0,0,9" Click="AcquireFreeApp" />
+                        <Button Name="InspectorInstallLocal" Content="Установить сохранённый IPA" Margin="0,0,0,9" Visibility="Collapsed" Click="InstallSelectedLocal" />
+                      </StackPanel>
+                      <StackPanel Name="InspectorDeviceActions" Visibility="Collapsed">
+                        <Button Content="Скачать IPA" Style="{StaticResource PrimaryButton}" Margin="0,0,0,9" Click="DownloadInstalledApp" />
+                        <Button Content="Скачать и установить" Click="DownloadInstallInstalledApp" />
+                      </StackPanel>
+                      <StackPanel Name="InspectorMore" Visibility="Collapsed" Margin="0,20,0,0">
+                        <Border Height="1" Background="{DynamicResource RiftBorder}" Margin="0,0,0,15" />
+                        <TextBlock Text="Дополнительно" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,10" />
+                        <Button Name="InspectorVersions" Content="Показать версии" Margin="0,0,0,7" Click="ShowSelectedVersions" />
+                        <Button Name="InspectorRevealLocal" Content="Показать в Проводнике" Margin="0,0,0,7" Click="RevealSelectedLocal" />
+                        <Button Name="InspectorExportLocal" Content="Экспортировать IPA" Margin="0,0,0,7" Click="ExportSelectedLocal" />
+                        <Button Name="InspectorDeleteLocal" Content="Удалить из библиотеки" Margin="0" Click="DeleteSelectedLocal" />
+                      </StackPanel>
+                    </StackPanel>
+                  </ScrollViewer>
+                </Border>
+              </Grid>
+              <Border Grid.Row="3" Name="ApplicationActionBar" CornerRadius="12" Background="#29292D" Padding="14,10" Margin="0,12,0,0">
+                <WrapPanel>
+                  <TextBlock Name="SelectionSummary" Text="Выберите приложения" Foreground="#FFFFFF" VerticalAlignment="Center" Margin="0,0,18,0" />
+                  <Button Name="BatchDownloadButton" Content="Скачать IPA" Click="DownloadSelection" Background="#FFFFFF" Foreground="#202024" />
+                  <Button Name="BatchInstallButton" Content="Установить" Click="InstallSelection" Background="#414147" Foreground="#FFFFFF" />
+                  <Button Name="ArchiveRevealButton" Content="Показать файлы" Click="RevealArchiveSelection" Background="#414147" Foreground="#FFFFFF" />
+                  <Button Content="Снять выделение" Click="ClearAppSelection" Background="Transparent" Foreground="#C8C8CC" />
+                </WrapPanel>
+              </Border>
+            </Grid>
+          </ScrollViewer>
+          <ScrollViewer Name="DownloadsPage" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" Focusable="False" HorizontalScrollBarVisibility="Disabled" VerticalContentAlignment="Stretch">
+            <Grid Name="DownloadsPageLayout" MinWidth="0">
+              <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+              </Grid.RowDefinitions>
+              <TextBlock Name="DownloadsPageIntro" Style="{StaticResource MutedText}" Text="Управление загрузками приложений. Быстро. Удобно. Надёжно." Margin="0,0,0,8" FontSize="12" Grid.Row="0" />
+              <Grid Margin="0,0,0,16" Row="1">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*" />
+                  <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBox Name="DownloadSearch" Tag="Поиск по загрузкам…" ToolTip="Поиск по названию или Bundle ID" MinWidth="0" TextChanged="FilterDownloads" />
+                <Button Grid.Column="1" Content="+  Новая загрузка" Style="{StaticResource PrimaryButton}" Margin="12,0,0,0" Click="NewDownload" />
+              </Grid>
+              <Grid Margin="0,0,0,14" Row="2">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*" />
+                  <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <WrapPanel>
+                  <Button Name="ActiveDownloadsTab" Tag="Active" Content="Активные (0)" Click="SelectDownloadGroup" />
+                  <Button Name="QueuedDownloadsTab" Tag="Queued" Content="В очереди (0)" Click="SelectDownloadGroup" />
+                  <Button Name="FinishedDownloadsTab" Tag="Finished" Content="Завершённые (0)" Click="SelectDownloadGroup" />
+                  <Button Name="FailedDownloadsTab" Tag="Failed" Content="Ошибки (0)" Click="SelectDownloadGroup" />
+                </WrapPanel>
+                <Button Name="DownloadSortButton" Grid.Column="1" Content="По дате" VerticalAlignment="Top" Click="ToggleDownloadSort" />
+              </Grid>
+              <Border Style="{StaticResource Card}" Grid.Row="3" MinHeight="0" Margin="0,0,0,8">
+                <Grid>
+                  <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                  </Grid.RowDefinitions>
+                  <TextBlock Name="DownloadGroupTitle" Text="Активные загрузки" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,13" Grid.Row="0" />
+                  <TextBlock Name="DownloadEmpty" Text="Активных загрузок нет" Foreground="{DynamicResource RiftMuted}" FontSize="15" FontWeight="SemiBold" TextAlignment="Center" HorizontalAlignment="Center" Grid.Row="2" Margin="0" VerticalAlignment="Center" IsHitTestVisible="False" />
+                  <ListView Name="DownloadList" BorderThickness="0" Background="#00FFFFFF" ScrollViewer.CanContentScroll="True" VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling" ScrollViewer.HorizontalScrollBarVisibility="Disabled" Grid.Row="2" Height="Auto" VerticalAlignment="Stretch">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate>
+                        <Grid Margin="0,6,0,8">
+                          <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                          </Grid.RowDefinitions>
+                          <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="52" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                          </Grid.ColumnDefinitions>
+                          <Border Width="40" Height="40" CornerRadius="10" Background="{DynamicResource RiftAccentSoft}" VerticalAlignment="Center" ClipToBounds="True">
+                            <Grid>
+                              <Path Data="{StaticResource IconDownload}" Width="22" Height="22" Stroke="{DynamicResource RiftAccentText}" StrokeThickness="1.8" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                              <Image Width="40" Height="40" Stretch="UniformToFill" Source="{Binding Mode=OneWay, Path=Icon}" />
+                            </Grid>
+                          </Border>
+                          <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,12,0">
+                            <TextBlock FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Text="{Binding Path=Name}" ToolTip="{Binding Path=Name}" />
+                            <TextBlock FontSize="11" Foreground="{DynamicResource RiftMuted}" TextTrimming="CharacterEllipsis" Text="{Binding Path=BundleId}" ToolTip="{Binding Path=BundleId}" />
+                          </StackPanel>
+                          <TextBlock Grid.Column="2" FontSize="12" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="190" Text="{Binding Path=Status}" />
+                          <StackPanel Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Margin="0,9,0,0">
+                            <ProgressBar Height="7" Margin="0,0,0,5" Minimum="0" Maximum="100" Value="{Binding Mode=OneWay, Path=Percent}" IsIndeterminate="{Binding Mode=OneWay, Path=IsProgressUnknown}" Visibility="{Binding Path=ProgressVisibility}" />
+                            <TextBlock FontSize="11" Foreground="{DynamicResource RiftMuted}" TextTrimming="CharacterEllipsis" Text="{Binding Mode=OneWay, Path=ProgressLine}" />
+                          </StackPanel>
+                          <WrapPanel Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2" Margin="0,9,0,0">
+                            <Button Content="Подробнее" Margin="0,0,5,0" Tag="{Binding}" Click="DownloadDetails" />
+                            <Button Content="{Binding PauseLabel}" Tag="{Binding}" Visibility="{Binding PauseVisibility}" Click="PauseResumeDownload" />
+                            <Button Content="Отменить" Tag="{Binding}" Visibility="{Binding Path=CancelVisibility}" Click="CancelDownload" />
+                            <Button Content="Повторить" Tag="{Binding}" Visibility="{Binding Path=RetryVisibility}" Click="RetryDownload" />
+                            <Button Content="Показать IPA" Tag="{Binding}" Visibility="{Binding Path=RevealVisibility}" Click="RevealDownload" />
+                          </WrapPanel>
+                        </Grid>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ListView>
+                </Grid>
+              </Border>
+              <Border Style="{StaticResource Card}" Padding="16,12" Grid.Row="4">
+                <WrapPanel>
+                  <TextBlock Name="DownloadCounts" Text="0 активных · 0 в очереди" VerticalAlignment="Center" Foreground="{DynamicResource RiftMuted}" />
+                  <TextBlock Name="DownloadStats" Text="Скорость: — · Получено: —" VerticalAlignment="Center" Foreground="{DynamicResource RiftMuted}" Margin="12,0,16,0" />
+                  <Button Content="Очистить завершённые" Margin="0" Click="ClearCompletedDownloads" />
+                </WrapPanel>
+              </Border>
+            </Grid>
+          </ScrollViewer>
+          <ScrollViewer Name="FilesPage" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" Focusable="False" HorizontalScrollBarVisibility="Disabled" VerticalContentAlignment="Stretch">
+            <Grid Name="FilesPageLayout">
+              <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+              </Grid.RowDefinitions>
+              <TextBlock Name="FilesPageIntro" Style="{StaticResource MutedText}" Text="Управление файлами на подключённом iPhone." Margin="0,0,0,8" FontSize="12" Grid.Row="0" />
+              <UniformGrid Columns="3" Margin="0,0,0,18" Visibility="Collapsed" Grid.Row="1">
+                <Button Name="FileManagerTab" Height="78" HorizontalContentAlignment="Left" Click="ShowFileManager">
+                  <StackPanel>
+                    <TextBlock Text="Файловый менеджер" FontWeight="SemiBold" FontSize="16" />
+                    <TextBlock Text="Файлы устройства и приложений" Foreground="{DynamicResource RiftMuted}" FontSize="12" Margin="0,6,0,0" />
+                  </StackPanel>
+                </Button>
+                <Button Name="PhotosTab" Height="78" HorizontalContentAlignment="Left" Click="ShowPhotos">
+                  <StackPanel>
+                    <TextBlock Text="Фото" FontWeight="SemiBold" FontSize="16" />
+                    <TextBlock Text="Просмотр и экспорт фотографий" Foreground="{DynamicResource RiftMuted}" FontSize="12" Margin="0,6,0,0" />
+                  </StackPanel>
+                </Button>
+                <Button Name="VideosTab" Height="78" HorizontalContentAlignment="Left" Click="ShowVideos">
+                  <StackPanel>
+                    <TextBlock Text="Видео" FontWeight="SemiBold" FontSize="16" />
+                    <TextBlock Text="Просмотр и экспорт видео" Foreground="{DynamicResource RiftMuted}" FontSize="12" Margin="0,6,0,0" />
+                  </StackPanel>
+                </Button>
+              </UniformGrid>
+              <Border Name="FileManagerPanel" Style="{StaticResource Card}" Grid.Row="2" Margin="0" Padding="10">
+                <Grid>
+                  <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                  </Grid.RowDefinitions>
+                  <TextBlock Text="Расположение" FontWeight="SemiBold" Grid.Row="0" Margin="0,0,0,6" FontSize="12" MaxHeight="32" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
+                  <DockPanel Margin="0,0,0,12" Grid.Row="1">
+                    <Button DockPanel.Dock="Right" Content="Обновить приложения" Click="RefreshFileLocations" />
+                    <ComboBox Name="FileLocationPicker" MinHeight="38" DisplayMemberPath="Title" SelectionChanged="FileLocationChanged" />
+                  </DockPanel>
+                  <TextBlock Name="FileLocationStatus" Foreground="{DynamicResource RiftMuted}" TextWrapping="Wrap" Text="Выберите устройство или приложение с File Sharing." Grid.Row="2" Margin="0,0,0,6" FontSize="12" MaxHeight="32" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
+                  <Grid Margin="0,0,0,12" Row="3">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="Auto" />
+                      <ColumnDefinition Width="Auto" />
+                      <ColumnDefinition Width="Auto" />
+                      <ColumnDefinition Width="*" />
+                      <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Button Name="FileBackButton" Grid.Column="0" Content="←" IsEnabled="False" Click="FileBack" />
+                    <Button Name="FileForwardButton" Grid.Column="1" Content="→" IsEnabled="False" Click="FileForward" />
+                    <Button Grid.Column="2" Content="Вверх" Click="RemoteUp" />
+                    <TextBox Name="RemotePath" Grid.Column="3" Text="/" />
+                    <Button Grid.Column="4" Content="Открыть" Margin="8,0,0,0" Click="OpenRemotePath" />
+                  </Grid>
+                  <ListView Name="FileList" SelectionMode="Extended" ScrollViewer.CanContentScroll="True" VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling" ScrollViewer.HorizontalScrollBarVisibility="Disabled" Grid.Row="4" Height="Auto" MinHeight="0" VerticalAlignment="Stretch" ScrollViewer.VerticalScrollBarVisibility="Auto" MouseDoubleClick="OpenFileItem">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate>
+                        <Grid Margin="2,3">
+                          <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="38" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="105" />
+                          </Grid.ColumnDefinitions>
+                          <Border Width="34" Height="34" Background="{DynamicResource RiftAccentSoft}" CornerRadius="8">
+                            <Path Width="19" Height="19" Stroke="{DynamicResource RiftAccentText}" StrokeThickness="1.7" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center">
+                              <FrameworkElement.Style>
+                                <Style TargetType="{x:Type TypeName=Path}">
+                                  <Setter Property="Path.Data" Value="{StaticResource IconFile}" />
+                                  <Style.Triggers>
+                                    <DataTrigger Value="True" Binding="{Binding Path=IsDirectory}">
+                                      <Setter Property="Path.Data" Value="{StaticResource IconFolder}" />
+                                    </DataTrigger>
+                                  </Style.Triggers>
+                                </Style>
+                              </FrameworkElement.Style>
+                            </Path>
+                          </Border>
+                          <StackPanel Grid.Column="1" Margin="9,0,8,0" VerticalAlignment="Center">
+                            <TextBlock FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Text="{Binding Path=Name}" />
+                            <StackPanel Orientation="Horizontal" Margin="0,3,0,0">
+                              <TextBlock FontSize="11" Foreground="{DynamicResource RiftMuted}" Text="{Binding Path=Kind}" />
+                              <TextBlock Text="  ·  " FontSize="11" Foreground="{DynamicResource RiftMuted}" />
+                              <TextBlock FontSize="11" Foreground="{DynamicResource RiftMuted}" Text="{Binding Path=ModifiedText}" />
+                            </StackPanel>
+                          </StackPanel>
+                          <TextBlock Grid.Column="2" Foreground="{DynamicResource RiftMuted}" FontSize="11" HorizontalAlignment="Right" VerticalAlignment="Center" Text="{Binding Path=SizeText}" />
+                        </Grid>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ListView>
+                  <WrapPanel Grid.Row="5" Margin="0,6,0,0">
+                    <Button Name="ImportFileButton" Content="Импортировать…" Style="{StaticResource PrimaryButton}" IsEnabled="False" Click="ImportFile" />
+                    <Button Name="ImportFolderButton" Content="Импортировать папку…" IsEnabled="False" Click="ImportFolder" />
+                    <Button Content="Экспортировать…" Click="ExportFile" />
+                    <Button Name="CreateRemoteFolderButton" Content="Новая папка" IsEnabled="False" Click="CreateRemoteFolder" />
+                    <Button Content="Отменить" Click="CancelFileOperation" />
+                  </WrapPanel>
+                  <StackPanel Name="FileOperationPanel" Visibility="Collapsed" Margin="0,12,0,0" Grid.Row="6">
+                    <TextBlock Name="FileOperationText" Foreground="{DynamicResource RiftMuted}" Margin="0,0,0,6" />
+                    <ProgressBar Name="FileOperationProgress" Height="6" IsIndeterminate="True" />
+                  </StackPanel>
+                </Grid>
+              </Border>
+              <Border Name="MediaPanel" Style="{StaticResource Card}" Visibility="Collapsed" Grid.Row="2" Margin="0" Padding="10">
+                <Grid>
+                  <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                  </Grid.RowDefinitions>
+                  <TextBlock Name="MediaHeading" Text="Фото" FontWeight="SemiBold" FontSize="12" Grid.Row="0" Margin="0,0,0,6" MaxHeight="32" TextTrimming="CharacterEllipsis" Visibility="Collapsed" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
+                  <TextBlock Name="MediaStatus" Text="Подключите iPhone." Foreground="{DynamicResource RiftMuted}" Grid.Row="1" Margin="0,0,0,6" FontSize="12" MaxHeight="32" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
+                  <TextBox Name="MediaSearch" Tag="Поиск по фото и видео…" ToolTip="Поиск по названию файла" Margin="0,0,0,12" Grid.Row="2" TextChanged="FilterMedia" />
+                  <ListView Name="MediaList" SelectionMode="Extended" ScrollViewer.CanContentScroll="True" VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling" ScrollViewer.HorizontalScrollBarVisibility="Disabled" Grid.Row="3" Height="Auto" MinHeight="0" VerticalAlignment="Stretch" ScrollViewer.VerticalScrollBarVisibility="Auto" SelectionChanged="MediaSelectionChanged">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate>
+                        <WrapPanel Width="{Binding Path=ActualWidth, RelativeSource={RelativeSource AncestorType={x:Type ListView}}}" />
+                      </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate>
+                        <Grid Width="142" Height="174" Margin="3">
+                          <Grid.RowDefinitions>
+                            <RowDefinition Height="124" />
+                            <RowDefinition Height="*" />
+                          </Grid.RowDefinitions>
+                          <Border Background="{DynamicResource RiftSurfaceSecondary}" CornerRadius="10" ClipToBounds="True">
+                            <Grid>
+                              <TextBlock Foreground="{DynamicResource RiftMuted}" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" Text="{Binding Path=Kind}" />
+                              <Image Stretch="UniformToFill" Source="{Binding Path=Thumbnail}">
+                                <FrameworkElement.Style>
+                                  <Style TargetType="{x:Type TypeName=Image}">
+                                    <Style.Triggers>
+                                      <DataTrigger Binding="{Binding Path=Thumbnail}" Value="{x:Null}">
+                                        <Setter Property="UIElement.Visibility" Value="Collapsed" />
+                                      </DataTrigger>
+                                    </Style.Triggers>
+                                  </Style>
+                                </FrameworkElement.Style>
+                              </Image>
+                            </Grid>
+                          </Border>
+                          <StackPanel Grid.Row="1" Margin="2,7,2,0">
+                            <TextBlock TextTrimming="CharacterEllipsis" FontSize="11" FontWeight="SemiBold" Text="{Binding Path=Name}" />
+                            <TextBlock FontSize="11" Foreground="{DynamicResource RiftMuted}" Text="{Binding Path=SizeText}" />
+                          </StackPanel>
+                        </Grid>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ListView>
+                  <WrapPanel Orientation="Horizontal" HorizontalAlignment="Right" Grid.Row="4" Margin="0,6,0,0">
+                    <Button Name="MediaPrevious" Content="Назад" IsEnabled="False" Click="PreviousMediaPage" />
+                    <TextBlock Name="MediaPageText" Text="Страница 1" VerticalAlignment="Center" Margin="8,0,16,0" />
+                    <Button Name="MediaNext" Content="Далее" IsEnabled="False" Click="NextMediaPage" />
+                  </WrapPanel>
+                  <WrapPanel Grid.Row="5" Margin="0,6,0,0">
+                    <Button Content="Добавить на iPhone…" Click="ImportMedia" />
+                    <Button Content="Экспорт выбранных…" Style="{StaticResource PrimaryButton}" Click="ExportMedia" />
+                    <Button Content="Экспорт всех…" Click="ExportAllMedia" />
+                    <Button Content="Обновить" Click="RefreshMedia" />
+                    <Button Content="Отменить операцию" Click="CancelFileOperation" />
+                  </WrapPanel>
+                  <Border Name="MediaTransferPanel" Visibility="Collapsed" Background="{DynamicResource RiftAccentSoft}" BorderBrush="{DynamicResource RiftToastBorder}" BorderThickness="1" CornerRadius="12" Padding="14" Margin="0,14,0,0" Grid.Row="6">
+                    <StackPanel>
+                      <TextBlock Name="MediaTransferText" Text="Подготовка экспорта…" Margin="0,0,0,9" />
+                      <ProgressBar Name="MediaTransferProgress" Height="8" Minimum="0" Maximum="100" />
+                    </StackPanel>
+                  </Border>
+                </Grid>
+              </Border>
+            </Grid>
+          </ScrollViewer>
+          <ScrollViewer Name="BackupsPage" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" Focusable="False" HorizontalScrollBarVisibility="Disabled" VerticalContentAlignment="Stretch" FocusVisualStyle="{x:Null}">
+            <Grid Name="BackupsPageLayout" MinWidth="0">
+              <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+              </Grid.RowDefinitions>
+              <TextBlock Name="BackupsPageIntro" Style="{StaticResource MutedText}" Text="Создавайте локальные копии iPhone и просматривайте сохранённые данные." Margin="0,0,0,8" FontSize="12" Grid.Row="0" />
+              <Border Style="{StaticResource Card}" Padding="16,10" Grid.Row="1" MinHeight="112">
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="94" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                  </Grid.ColumnDefinitions>
+                  <Image Source="RiftOverviewPhone.png" Stretch="Uniform" Height="88" Width="50" />
+                  <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock Name="BackupDeviceName" Text="Устройство не подключено" FontSize="20" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Margin="0,0,0,7" />
+                    <TextBlock Name="BackupDeviceInfo" Text="Подключите iPhone или iPad" Foreground="{DynamicResource RiftMuted}" Margin="0,0,0,7" />
+                    <TextBlock Name="BackupDeviceStatus" Text="●  Нет подключения" Foreground="{DynamicResource RiftMuted}" />
+                  </StackPanel>
+                  <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                    <Button Name="CreateBackupButton" Content="Создать резервную копию" Style="{StaticResource PrimaryButton}" Click="StartBackup" />
+                    <TextBlock Text="Полная локальная копия данных устройства." Foreground="{DynamicResource RiftMuted}" FontSize="11" TextAlignment="Right" TextWrapping="Wrap" MaxWidth="230" Margin="0,9,0,0" />
+                  </StackPanel>
+                </Grid>
+              </Border>
+              <Border Name="BackupOperationCard" Style="{StaticResource Card}" Visibility="Collapsed" Grid.Row="2">
+                <StackPanel>
+                  <TextBlock Text="Текущая операция" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,8" />
+                  <TextBlock Name="BackupProgress" Text="Подготовка…" TextWrapping="Wrap" Margin="0,0,0,9" />
+                  <ProgressBar Name="BackupProgressBar" Height="8" Minimum="0" Maximum="100" IsIndeterminate="True" Margin="0,0,0,11" />
+                  <Button Name="BackupCancelButton" Content="Отменить" HorizontalAlignment="Left" Click="CancelBackup" />
+                </StackPanel>
+              </Border>
+              <Border Style="{StaticResource Card}" Grid.Row="3" MinHeight="0" Margin="0">
+                <Grid>
+                  <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                  </Grid.RowDefinitions>
+                  <Grid Name="BackupLibraryToolbar" Margin="0,0,0,12" Row="0">
+                    <Grid.RowDefinitions>
+                      <RowDefinition Height="Auto" />
+                      <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="*" />
+                      <ColumnDefinition Width="270" />
+                      <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Name="BackupLibraryTitle">
+                      <TextBlock Text="Сохранённые резервные копии" FontWeight="SemiBold" FontSize="18" />
+                      <TextBlock Text="Новые копии отображаются сверху" Foreground="{DynamicResource RiftMuted}" FontSize="11" Margin="0,4,0,0" />
+                    </StackPanel>
+                    <TextBox Name="BackupSearch" Tag="Поиск по копиям…" Grid.Column="1" ToolTip="Поиск по копиям" TextChanged="FilterBackups" />
+                    <Button Name="BackupRefreshButton" Grid.Column="2" Content="Обновить" Margin="8,0,0,0" Click="RefreshBackups" />
+                  </Grid>
+                  <TextBlock Name="BackupEmpty" Text="Резервных копий пока нет. Создайте первую копию подключённого iPhone." Foreground="{DynamicResource RiftMuted}" FontSize="14" FontWeight="SemiBold" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" Grid.Row="3" Margin="0" VerticalAlignment="Center" IsHitTestVisible="False" />
+                  <Border Name="IncompleteBackupNotice" Background="{DynamicResource RiftWarningSoft}" BorderBrush="{DynamicResource RiftWarningBorder}" BorderThickness="1" CornerRadius="10" Padding="13,10" Margin="0,0,0,12" Visibility="Collapsed" Grid.Row="2">
+                    <DockPanel>
+                      <Button DockPanel.Dock="Right" Content="Открыть папку" Margin="10,0,0,0" Click="RevealBackupDirectory" />
+                      <TextBlock Name="IncompleteBackupText" VerticalAlignment="Center" TextWrapping="Wrap" Foreground="{DynamicResource RiftWarningText}" />
+                    </DockPanel>
+                  </Border>
+                  <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" Focusable="False" Grid.Row="3">
+                    <Grid MinWidth="980">
+                      <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                      </Grid.RowDefinitions>
+                      <Grid Name="BackupTableHeader" Background="{DynamicResource RiftSurfaceSecondary}" Margin="4,0,4,5" Visibility="Collapsed" Row="0">
+                        <Grid.ColumnDefinitions>
+                          <ColumnDefinition Width="1.2*" />
+                          <ColumnDefinition Width="1.2*" />
+                          <ColumnDefinition Width="1.1*" />
+                          <ColumnDefinition Width="0.5*" />
+                          <ColumnDefinition Width="0.7*" />
+                          <ColumnDefinition Width="0.8*" />
+                          <ColumnDefinition Width="0.8*" />
+                          <ColumnDefinition Width="225" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="УСТРОЙСТВО" FontSize="11" Foreground="{DynamicResource RiftMuted}" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Grid.Column="1" Text="ИМЯ КОПИИ" FontSize="11" Foreground="{DynamicResource RiftMuted}" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Grid.Column="2" Text="ДАТА" FontSize="11" Foreground="{DynamicResource RiftMuted}" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Grid.Column="3" Text="iOS" FontSize="11" Foreground="{DynamicResource RiftMuted}" />
+                        <TextBlock Grid.Column="4" Text="РАЗМЕР" FontSize="11" Foreground="{DynamicResource RiftMuted}" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Grid.Column="5" Text="ШИФРОВАНИЕ" FontSize="11" Foreground="{DynamicResource RiftMuted}" TextTrimming="CharacterEllipsis" ToolTip="Шифрование" />
+                        <TextBlock Grid.Column="6" Text="СТАТУС" FontSize="11" Foreground="{DynamicResource RiftMuted}" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Grid.Column="7" Text="ДЕЙСТВИЯ" FontSize="11" Foreground="{DynamicResource RiftMuted}" />
+                      </Grid>
+                      <ListView Name="BackupList" HorizontalContentAlignment="Stretch" Visibility="Collapsed" ScrollViewer.CanContentScroll="True" VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling" ScrollViewer.HorizontalScrollBarVisibility="Disabled" Grid.Row="1" Height="Auto" MinHeight="0" ScrollViewer.VerticalScrollBarVisibility="Auto">
+                        <ItemsControl.ItemContainerStyle>
+                          <Style TargetType="{x:Type TypeName=ListViewItem}">
+                            <Setter Property="Control.HorizontalContentAlignment" Value="Stretch" />
+                            <Setter Property="Control.Padding" Value="0" />
+                            <Setter Property="FrameworkElement.FocusVisualStyle" Value="{x:Null}" />
+                          </Style>
+                        </ItemsControl.ItemContainerStyle>
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate>
+                            <Grid Margin="4,6">
+                              <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="1.2*" />
+                                <ColumnDefinition Width="1.2*" />
+                                <ColumnDefinition Width="1.1*" />
+                                <ColumnDefinition Width="0.5*" />
+                                <ColumnDefinition Width="0.7*" />
+                                <ColumnDefinition Width="0.8*" />
+                                <ColumnDefinition Width="0.8*" />
+                                <ColumnDefinition Width="225" />
+                              </Grid.ColumnDefinitions>
+                              <TextBlock TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Text="{Binding Path=DeviceName}" ToolTip="{Binding Path=DeviceName}" />
+                              <TextBlock Grid.Column="1" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Text="{Binding Path=Name}" ToolTip="{Binding Path=Name}" />
+                              <TextBlock Grid.Column="2" VerticalAlignment="Center" Text="{Binding Path=DateText}" />
+                              <TextBlock Grid.Column="3" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Text="{Binding Path=IosVersion}" />
+                              <TextBlock Grid.Column="4" VerticalAlignment="Center" Text="{Binding Path=SizeText}" />
+                              <TextBlock Grid.Column="5" VerticalAlignment="Center" Text="{Binding Path=Encryption}" />
+                              <TextBlock Grid.Column="6" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Text="{Binding Path=Status}" />
+                              <WrapPanel Grid.Column="7" Orientation="Horizontal">
+                                <Button Content="Восстановить" Padding="7,4" Margin="0,0,4,0" Tag="{Binding}" Click="RestoreSelectedBackup" />
+                                <Button Content="Открыть" Padding="7,4" Margin="0,0,4,0" Tag="{Binding}" Click="RevealSelectedBackup" />
+                                <Button Content="Удалить" Padding="7,4" Margin="0" Tag="{Binding}" Click="DeleteSelectedBackup" />
+                              </WrapPanel>
+                            </Grid>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ListView>
+                    </Grid>
+                  </ScrollViewer>
+                  <TextBox Name="BackupRoot" Visibility="Collapsed" Grid.Row="4" />
+                </Grid>
+              </Border>
+            </Grid>
+          </ScrollViewer>
+          <ScrollViewer Name="SettingsPage" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" Focusable="False" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel MinWidth="0">
+              <TextBlock Name="SettingsPageIntro" Style="{StaticResource MutedText}" Text="Учётная запись, внешний вид, хранилище и логи." Margin="0,0,0,8" FontSize="12" />
+              <Grid Name="SettingsTopLayout" Margin="0,0,0,0">
+                <Grid.RowDefinitions>
+                  <RowDefinition Height="Auto" />
+                  <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="2.5*" />
+                  <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Border Name="SettingsAccountCard" Style="{StaticResource Card}" Margin="0,0,8,16">
+                  <StackPanel>
+                    <TextBlock Text="Apple ID" FontWeight="SemiBold" FontSize="16" Margin="0,0,0,5" />
+                    <TextBlock Text="Аккаунт для загрузки приложений из App Store." Foreground="{DynamicResource RiftMuted}" Margin="0,0,0,14" />
+                    <TextBlock Name="SettingsAccount" Text="Вход не выполнен" Margin="0,0,0,12" TextWrapping="Wrap" />
+                    <WrapPanel>
+                      <Button Name="SettingsLoginButton" Content="Войти в Apple ID" Style="{StaticResource PrimaryButton}" Click="HeaderAccountClicked" />
+                      <Button Content="Выйти" Visibility="Collapsed" Click="Logout" />
+                    </WrapPanel>
+                  </StackPanel>
+                </Border>
+                <Border Name="SettingsAppearanceCard" Grid.Column="1" Style="{StaticResource Card}" Margin="8,0,0,16">
+                  <StackPanel>
+                    <TextBlock Text="Внешний вид" FontWeight="SemiBold" FontSize="16" Margin="0,0,0,5" />
+                    <TextBlock Text="Тема Rift Manager. Системная тема следует настройке Windows." Foreground="{DynamicResource RiftMuted}" TextWrapping="Wrap" Margin="0,0,0,14" />
+                    <WrapPanel>
+                      <Button Name="SystemThemeButton" Tag="System" Content="Системная" Click="ChooseTheme" />
+                      <Button Name="LightThemeButton" Tag="Light" Content="Светлая" Click="ChooseTheme" />
+                      <Button Name="DarkThemeButton" Tag="Dark" Content="Тёмная" Click="ChooseTheme" />
+                    </WrapPanel>
+                  </StackPanel>
+                </Border>
+              </Grid>
+              <Border Style="{StaticResource Card}">
+                <StackPanel>
+                  <TextBlock Text="Хранилище" FontWeight="SemiBold" FontSize="16" Margin="0,0,0,13" />
+                  <Grid Name="StorageLayout">
+                    <Grid.RowDefinitions>
+                      <RowDefinition Height="Auto" />
+                      <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="*" />
+                      <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Margin="0,0,20,0">
+                      <TextBlock Text="Библиотека приложений (IPA)" FontWeight="SemiBold" Margin="0,0,0,3" />
+                      <TextBlock Text="Загруженные приложения и IPA-файлы." Foreground="{DynamicResource RiftMuted}" FontSize="11" Margin="0,0,0,7" />
+                      <TextBlock Name="SettingsIpaPath" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource RiftMuted}" FontSize="11" Margin="0,0,0,10" ToolTip="{Binding Path=Text, RelativeSource={RelativeSource Self}}" />
+                      <WrapPanel>
+                        <Button Content="Открыть в Проводнике" Click="RevealIpaDirectory" />
+                        <Button Content="Изменить папку" Click="ChooseIpaDirectory" />
+                      </WrapPanel>
+                    </StackPanel>
+                    <StackPanel Name="SettingsBackupStorage" Grid.Column="1" Margin="20,0,0,0">
+                      <TextBlock Text="Резервные копии" FontWeight="SemiBold" Margin="0,0,0,3" />
+                      <TextBlock Text="Локальные копии подключённых устройств." Foreground="{DynamicResource RiftMuted}" FontSize="11" Margin="0,0,0,7" />
+                      <TextBlock Name="SettingsBackupPath" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource RiftMuted}" FontSize="11" Margin="0,0,0,10" ToolTip="{Binding Path=Text, RelativeSource={RelativeSource Self}}" />
+                      <WrapPanel>
+                        <Button Content="Открыть в Проводнике" Click="RevealBackupDirectory" />
+                        <Button Content="Изменить папку" Click="ChooseBackupDirectory" />
+                      </WrapPanel>
+                    </StackPanel>
+                  </Grid>
+                </StackPanel>
+              </Border>
+              <Border Style="{StaticResource Card}">
+                <StackPanel>
+                  <TextBlock Text="Логи" FontWeight="SemiBold" FontSize="16" Margin="0,0,0,5" />
+                  <TextBlock Text="Журнал текущей работы для диагностики. Пароли и коды не записываются." Foreground="{DynamicResource RiftMuted}" TextWrapping="Wrap" Margin="0,0,0,14" />
+                  <WrapPanel>
+                    <Button Content="Сохранить лог" Click="SaveLog" />
+                    <Button Content="Отправить разработчику" Click="SendLog" />
+                    <Button Content="Очистить" Click="ClearLog" />
+                    <Button Content="Открыть папку" Click="OpenLogFolder" />
+                  </WrapPanel>
+                </StackPanel>
+              </Border>
+              <Border Style="{StaticResource Card}">
+                <StackPanel>
+                  <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                    <Image Source="RiftLogo.png" Width="46" Height="46" Margin="0,0,12,0" />
+                    <StackPanel VerticalAlignment="Center">
+                      <TextBlock Text="Rift Manager" FontWeight="SemiBold" FontSize="16" />
+                      <TextBlock Text="Devices. Freedom. Further." Foreground="{DynamicResource RiftMuted}" />
+                    </StackPanel>
+                  </StackPanel>
+                  <TextBlock Text="Версия 2.0.6 • Сборка 206 • UI3.1" FontWeight="SemiBold" Margin="0,0,0,8" Foreground="{DynamicResource RiftMuted}" FontSize="12" />
+                  <WrapPanel Margin="0,0,0,12">
+                    <Button Content="Документация" Click="OpenDocumentation" />
+                    <Button Content="Поддержка" Click="OpenSupport" />
+                  </WrapPanel>
+                  <Expander Header="Диагностика компонентов Windows">
+                    <StackPanel Margin="0,12,0,0">
+                      <TextBlock Name="RuntimeStatus" TextWrapping="Wrap" Margin="0,0,0,12" />
+                      <Button Content="Проверить снова" HorizontalAlignment="Left" Click="RefreshRuntime" />
+                    </StackPanel>
+                  </Expander>
+                </StackPanel>
+              </Border>
+            </StackPanel>
+          </ScrollViewer>
+        </Grid>
+        <Border Name="StatusToast" Grid.Row="0" HorizontalAlignment="Right" Padding="14,11" Background="{DynamicResource RiftToastBackground}" BorderBrush="{DynamicResource RiftToastBorder}" BorderThickness="1" Visibility="Collapsed" automation:AutomationProperties.LiveSetting="Polite" Width="360" MaxWidth="360" CornerRadius="12" ClipToBounds="True" Grid.RowSpan="3" VerticalAlignment="Top" Panel.ZIndex="50" Margin="0,44,0,0">
+          <Grid Margin="0,0,0,8">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="26" />
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <Path Name="StatusIcon" Data="{StaticResource IconInfo}" Stroke="{DynamicResource RiftAccentText}" StrokeThickness="2" Width="20" Height="20" Stretch="Uniform" VerticalAlignment="Top" Margin="0,2,0,0" />
+            <StackPanel Grid.Column="1" Margin="7,0,8,0">
+              <TextBlock Name="StatusTitle" Text="Rift Manager" FontWeight="SemiBold" Foreground="{DynamicResource RiftText}" />
+              <TextBlock Name="StatusText" Foreground="{DynamicResource RiftMuted}" TextWrapping="Wrap" MaxHeight="72" />
+            </StackPanel>
+            <Button Grid.Column="2" Content="×" Width="25" Height="25" MinHeight="25" Padding="0" Margin="0" VerticalAlignment="Top" ToolTip="Закрыть уведомление" Click="DismissStatus" />
+            <Border Name="StatusLifetime" Height="2" VerticalAlignment="Bottom" HorizontalAlignment="Stretch" Grid.ColumnSpan="3" Background="{DynamicResource RiftSuccess}" Margin="0,0,0,-8" RenderTransformOrigin="0,0.5">
+              <UIElement.RenderTransform>
+                <ScaleTransform ScaleX="1" ScaleY="1" />
+              </UIElement.RenderTransform>
+            </Border>
+          </Grid>
+        </Border>
+      </Grid>
+    </Border>
+  </Grid>
+</Window>

@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+ <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable></PropertyGroup>
+ <ItemGroup>
+  <Compile Include="../../RiftManager.Core/RiftManager.Core/DownloadControl.cs" Link="DownloadControl.cs"/>
+  <Compile Include="../../RiftManager.Core/RiftManager.Core/NetDeckAccountSession.cs" Link="NetDeckAccountSession.cs"/>
+  <Compile Include="../../RiftManager.Core/RiftManager.Core/NetDeckAuthClient.cs" Link="NetDeckAuthClient.cs"/>
+  <Compile Include="../../RiftManager.Core/RiftManager.Core/NativeAuthRuntime.Generated.cs" Link="NativeAuthRuntime.Generated.cs"/>
+  <Compile Include="../../RiftManager.Core/RiftManager.Core/StoreApp.cs" Link="StoreApp.cs"/>
+  <Compile Include="../../RiftManager.Core/RiftManager.Core/ToolPaths.cs" Link="ToolPaths.cs"/>
+ </ItemGroup>
+</Project>
