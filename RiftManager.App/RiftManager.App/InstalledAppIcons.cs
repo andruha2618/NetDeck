@@ -145,6 +145,9 @@ internal static class InstalledAppIcons
 			BitmapImage bitmapImage = new BitmapImage();
 			bitmapImage.BeginInit();
 			bitmapImage.CacheOption = BitmapCacheOption.OnLoad;
+            var size = RiftManager.Core.ImageQuality.PixelSize(data);
+            if (size.Width is <= 0 or > 4096 || size.Height is <= 0 or > 4096) return null;
+            bitmapImage.DecodePixelWidth = Math.Min(RiftManager.Core.ImageQuality.IconPixels, size.Width);
 			bitmapImage.StreamSource = stream;
 			bitmapImage.EndInit();
 			bitmapImage.Freeze();

@@ -237,6 +237,7 @@ public partial class MainWindow : Window, IComponentConnector, IStyleConnector
 	{
 		InitializeComponent();
         SourceInitialized += (_, _) => AttachNativeWindow();
+        _artworkViewportTimer.Tick += async (_, _) => await LoadViewportArtworkAsync();
 		Rect workArea = SystemParameters.WorkArea;
 		MinWidth = Math.Min(640.0, Math.Max(320.0, workArea.Width - 24.0));
 		MinHeight = Math.Min(480.0, Math.Max(300.0, workArea.Height - 24.0));
@@ -327,7 +328,8 @@ public partial class MainWindow : Window, IComponentConnector, IStyleConnector
 			_archiveScan?.Cancel();
             _mediaScanCancellation?.Cancel();
 			_thumbnailCancellation?.Cancel();
-			DetachNativeWindow();
+			_artworkViewportTimer.Stop(); _artworkViewportCancellation?.Cancel();
+            DetachNativeWindow();
             _store.Dispose();
 			_windowsPhotos.Dispose();
 		};

@@ -104,6 +104,8 @@ internal sealed class RiftAlertWindow : Window
 
 	public static (string Title, string Message) Describe(Exception error)
 	{
+        if (error is System.IO.InvalidDataException) return ("Проверьте IPA", error.Message);
+        if (error is System.IO.IOException && (error.HResult & 0xFFFF) == 112) return ("Недостаточно места", "Освободите место в выбранной папке и повторите операцию.");
 		string value = error.ToString().ToLowerInvariant();
 		if (value.Contains("windows пока не открыла медиатеку") || value.Contains("фото iphone не найдены"))
 		{

@@ -193,16 +193,34 @@ public partial class MainWindow
             LoadInstalledApps(this, new RoutedEventArgs()); SetStatus("Приложения удалены с iPhone.", NoticeKind.Success);
         });
     }
+    private readonly System.Windows.Threading.DispatcherTimer _artworkViewportTimer = new() { Interval = TimeSpan.FromMilliseconds(180) };
+    private int _artworkViewportStart;
+    private CancellationTokenSource? _artworkViewportCancellation;
     private void LoadVisibleArtwork(object sender, ScrollChangedEventArgs e)
     {
-        if (App.IsUiSmoke || sender is not ListView view || view.ItemsSource is not StoreAppTile[] rows || _storeArtworkCancellation is null) return;
+        if (App.IsUiSmoke || !IsLoaded || sender is not ListView view || view.ItemsSource is not StoreAppTile[]) return;
         if (Math.Abs(e.VerticalChange) < 1 && e.ViewportHeightChange == 0) return;
-        int start = Math.Clamp((int)e.VerticalOffset - 10, 0, Math.Max(0, rows.Length - 1));
-        var token = _storeArtworkCancellation.Token;
-        _ = StoreAppArtwork.LoadAsync(rows.Skip(start).Take(100).ToArray(), (tile, icon) => Dispatcher.BeginInvoke((Action)(() =>
+        _artworkViewportStart = Math.Max(0, (int)e.VerticalOffset - 10);
+        _artworkViewportTimer.Stop(); _artworkViewportTimer.Start();
+    }
+    private async Task LoadViewportArtworkAsync()
+    {
+        _artworkViewportTimer.Stop();
+        if (AppList.ItemsSource is not StoreAppTile[] rows || _storeArtworkCancellation is null) return;
+        var previous = _artworkViewportCancellation; previous?.Cancel();
+        var request = CancellationTokenSource.CreateLinkedTokenSource(_storeArtworkCancellation.Token); _artworkViewportCancellation = request;
+        int start = Math.Clamp(_artworkViewportStart, 0, Math.Max(0, rows.Length - 1));
+        // Item models must release images too; evicting the bitmap cache alone is insufficient.
+        for (int i = 0; i < rows.Length; i++)
+            if ((i < start - 100 || i > start + 200) && rows[i].Icon != null) rows[i].Icon = null;
+        try
         {
-            if (!token.IsCancellationRequested && AppList.ItemsSource == rows) tile.Icon = icon;
-        })), token, _artworkCountry);
+            await StoreAppArtwork.LoadAsync(rows.Skip(start).Take(100).ToArray(), (tile, icon) => Dispatcher.BeginInvoke((Action)(() =>
+            {
+                if (!request.IsCancellationRequested && AppList.ItemsSource == rows) tile.Icon = icon;
+            })), request.Token, _artworkCountry);
+        }
+        finally { if (_artworkViewportCancellation == request) _artworkViewportCancellation = null; request.Dispose(); }
     }
     private void ScheduleDownloadRefresh()
     {
