@@ -48,13 +48,21 @@ public partial class MainWindow
                 NavigateTo("Applications"); SetApplicationMode(false);
                 InstalledAppsList.SelectedItems.Add(_installedAppTiles[0]); InstalledAppsList.SelectedItems.Add(_installedAppTiles[1]);
                 await CaptureUiAsync($"applications-{(dark ? "dark" : "light")}");
-                results.Add(new { page = "Applications", dark, rows = InstalledAppsList.Items.Count, selected = InstalledAppsList.SelectedItems.Count, status = SelectionSummary.Text });
+                int realized = Enumerable.Range(0, InstalledAppsList.Items.Count).Count(i => InstalledAppsList.ItemContainerGenerator.ContainerFromIndex(i) != null);
+                if (realized > 200) throw new InvalidOperationException("Список приложений не виртуализирован.");
+                results.Add(new { page = "Applications", dark, rows = InstalledAppsList.Items.Count, selected = InstalledAppsList.SelectedItems.Count, status = SelectionSummary.Text, realized });
+                ToggleApplicationInspector(this, new RoutedEventArgs()); await CaptureUiAsync($"application-details-{(dark ? "dark" : "light")}"); CloseApplicationInspector(this, new RoutedEventArgs());
                 foreach (var page in new[] { "Downloads", "Backups", "Files", "Settings" })
                 {
                     NavigateTo(page); await CaptureUiAsync($"{page.ToLowerInvariant()}-{(dark ? "dark" : "light")}");
                 }
                 NavigateTo("Applications"); ShowArchiveMode(this, new RoutedEventArgs());
                 await CaptureUiAsync($"archive-empty-{(dark ? "dark" : "light")}");
+                foreach (var compactPage in new[] { "Applications", "Downloads", "Backups", "Files", "Settings" })
+                {
+                    Width = 640; Height = 520; NavigateTo(compactPage);
+                    await CaptureUiAsync($"{compactPage.ToLowerInvariant()}-compact-{(dark ? "dark" : "light")}");
+                }
             }
             File.WriteAllText(System.IO.Path.Combine(directory, "ui-report.json"), JsonSerializer.Serialize(results, new JsonSerializerOptions { WriteIndented = true }));
             System.Windows.Application.Current.Shutdown(0);

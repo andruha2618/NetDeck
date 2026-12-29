@@ -14,7 +14,13 @@ public static class RuntimeCheck
 		bool driver;
 		try
 		{
-			driver = OperatingSystem.IsWindows() && (Registry.LocalMachine.OpenSubKey("SYSTEM\\CurrentControlSet\\Services\\Apple Mobile Device Service") != null || Registry.LocalMachine.OpenSubKey("SYSTEM\\CurrentControlSet\\Services\\AppleMobileDeviceService") != null);
+			if (OperatingSystem.IsWindows())
+            {
+                using var first = Registry.LocalMachine.OpenSubKey("SYSTEM\\CurrentControlSet\\Services\\Apple Mobile Device Service");
+                using var second = Registry.LocalMachine.OpenSubKey("SYSTEM\\CurrentControlSet\\Services\\AppleMobileDeviceService");
+                driver = first != null || second != null;
+            }
+            else driver = false;
 		}
 		catch
 		{

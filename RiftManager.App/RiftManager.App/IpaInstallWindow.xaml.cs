@@ -29,6 +29,8 @@ public partial class IpaInstallWindow : Window, IComponentConnector
 	private CancellationTokenSource? _cancellation;
 
 	private bool _preparing = true;
+    private readonly CancellationTokenSource _preparation = new();
+    private bool _closeRequested;
 
 	public IpaInstallWindow(SelectedDeviceState deviceSelection, DeviceService installer, IEnumerable<string> paths, string downloadsDirectory)
 	{
@@ -54,10 +56,15 @@ public partial class IpaInstallWindow : Window, IComponentConnector
 		};
 		Closed += (object? _, EventArgs _) =>
 		{
+            _preparation.Cancel();
 			_deviceSelection.Changed -= DeviceSelectionChanged;
 		};
 		Closing += (object? _, CancelEventArgs args) =>
 		{
+            if (_preparing)
+            {
+                _closeRequested = true; _preparation.Cancel(); args.Cancel = true; ProgressText.Text = "Останавливаем подготовку…"; return;
+            }
 			if (_cancellation != null)
 			{
 				args.Cancel = true;
@@ -67,6 +74,8 @@ public partial class IpaInstallWindow : Window, IComponentConnector
 		};
 	}
 
+	internal bool IsBusy => _preparing || _cancellation != null;
+
 	private async Task PrepareAsync()
 	{
 		int count = 0;
@@ -75,7 +84,7 @@ public partial class IpaInstallWindow : Window, IComponentConnector
 			item.Status = "Подготовка…";
 			try
 			{
-				(string, IpaPackageInfo) prepared = await Task.Run(() => PrepareOne(item.SourcePath));
+				(string, IpaPackageInfo) prepared = await Task.Run(() => PrepareOne(item.SourcePath, _preparation.Token), _preparation.Token);
 				item.PreparedPath = prepared.Item1;
 				item.Name = prepared.Item2.Name;
 				item.Version = prepared.Item2.Version;
@@ -84,6 +93,7 @@ public partial class IpaInstallWindow : Window, IComponentConnector
 				item.Status = "В очереди";
 				count++;
 			}
+            catch (OperationCanceledException) when (_preparation.IsCancellationRequested) { item.Status = "Отменено"; break; }
 			catch (Exception ex)
 			{
 				item.Status = "Ошибка";
@@ -93,6 +103,7 @@ public partial class IpaInstallWindow : Window, IComponentConnector
 			Subheading.Text = $"Подготовлено {count} из {_items.Count}";
 		}
 		_preparing = false;
+        if (_closeRequested) { Close(); return; }
 		Heading.Text = "Установить приложения";
 		string target = ((_deviceSelection.Current?.Udid == _targetUdid) ? _deviceSelection.Current.Name : null);
 		Subheading.Text = ((target == null) ? "Устройство отключено или выбор изменился." : $"{count} приложений готовы к установке на {target}");
@@ -102,7 +113,7 @@ public partial class IpaInstallWindow : Window, IComponentConnector
 		ResultText.Text = ((count == _items.Count) ? "" : $"Ошибки подготовки: {_items.Count - count}");
 	}
 
-	private (string Path, IpaPackageInfo Info) PrepareOne(string source)
+	private (string Path, IpaPackageInfo Info) PrepareOne(string source, CancellationToken ct)
 	{
 		if (!File.Exists(source) || !string.Equals(Path.GetExtension(source), ".ipa", StringComparison.OrdinalIgnoreCase))
 		{
@@ -128,7 +139,14 @@ public partial class IpaInstallWindow : Window, IComponentConnector
 			string partial = target + ".rift-partial-" + Guid.NewGuid().ToString("N");
 			try
 			{
-				File.Copy(sourcePath, partial);
+                ct.ThrowIfCancellationRequested();
+                using (var input = File.OpenRead(sourcePath))
+                using (var output = new FileStream(partial, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+                {
+                    var buffer = new byte[128 * 1024]; int read;
+                    while ((read = input.Read(buffer, 0, buffer.Length)) > 0) { ct.ThrowIfCancellationRequested(); output.Write(buffer, 0, read); }
+                }
+                ct.ThrowIfCancellationRequested();
 				File.Move(partial, target);
 			}
 			finally

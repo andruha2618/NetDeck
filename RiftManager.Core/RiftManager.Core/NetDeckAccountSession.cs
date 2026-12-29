@@ -169,6 +169,7 @@ internal sealed class NetDeckAccountSession(INetDeckAuthTransport transport) : I
                 string state = Text(reply.RootElement, "job");
                 control?.ObservePaused(state is "paused" or "pausing");
                 var data = Field(reply.RootElement, "progress");
+                control?.ObserveStage(Text(data, "stage"));
                 long received = Field(data, "received").TryGetInt64(out var bytes) ? bytes : 0;
                 long total = Field(data, "total").TryGetInt64(out var all) ? all : 0;
                 progress?.Invoke(received, Math.Max(0, received - last) / Math.Max(.001, clock.Elapsed.TotalSeconds), total > 0 ? total : null);

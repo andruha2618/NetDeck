@@ -8,7 +8,7 @@ public static class RiftLog
 {
 	private static readonly object Gate = new object();
 
-	private static readonly Regex Secret = new Regex("(?i)(password|passphrase|token|auth[-_ ]?code|cookie)\\s*[:=]\\s*\\S+", RegexOptions.Compiled);
+	private static readonly Regex Secret = new Regex("(?i)(password|passphrase|token|auth[-_ ]?code|cookie|BACKUP_PASSWORD_NEW|BACKUP_PASSWORD)\\s*[:=]\\s*\\S+", RegexOptions.Compiled);
 
 	public static string DirectoryPath => AppContext.GetData("NetDeck.LogDirectory") as string ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Rift Manager", "Logs");
 

@@ -89,6 +89,7 @@
                       <ColumnDefinition Width="18" />
                     </Grid.ColumnDefinitions>
                     <Path Stroke="{DynamicResource RiftAccentText}" StrokeThickness="2" Stretch="Uniform" Width="17" Height="19" Data="{StaticResource ResourceKey=IconMobile}" />
+                    <TextBlock Name="DeviceEmptyLabel" Grid.Column="1" Text="Нет устройства" Margin="7,0,4,0" VerticalAlignment="Center" Foreground="{DynamicResource RiftMuted}" Visibility="Collapsed"/>
                     <ContentPresenter Grid.Column="1" VerticalAlignment="Center" Margin="7,0,8,0" TextElement.FontWeight="SemiBold" ClipToBounds="True" ContentTemplate="{StaticResource ResourceKey=CompactDeviceItemTemplate}" Content="{Binding Path=SelectedItem, RelativeSource={RelativeSource Mode=TemplatedParent}}" />
                     <Path Grid.Column="2" Data="M3,5 L8,10 L13,5" Stroke="{DynamicResource RiftMuted}" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" HorizontalAlignment="Center" VerticalAlignment="Center" />
                   </Grid>
@@ -109,6 +110,7 @@
                 </Popup>
               </Grid>
               <ControlTemplate.Triggers>
+                <Trigger Property="ItemsControl.HasItems" Value="False"><Setter TargetName="DeviceEmptyLabel" Property="Visibility" Value="Visible"/></Trigger>
                 <Trigger Property="UIElement.IsMouseOver" Value="True">
                   <Setter TargetName="DeviceShell" Value="{DynamicResource RiftBlue}" Property="Border.BorderBrush" />
                 </Trigger>
@@ -171,7 +173,7 @@
                   <ColumnDefinition Width="22" />
                   <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
-                <Path Data="{StaticResource IconGrid}" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Stretch="Uniform" Width="18" Height="18" Margin="0" Grid.Column="0" Stroke="{Binding Path=Foreground, RelativeSource={RelativeSource AncestorType={x:Type Button}}}" />
+                <Path Data="{StaticResource IconHouse}" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Stretch="Uniform" Width="18" Height="18" Margin="0" Grid.Column="0" Stroke="{Binding Path=Foreground, RelativeSource={RelativeSource AncestorType={x:Type Button}}}" />
                 <TextBlock Text="Обзор" Tag="SidebarLabel" Grid.Column="1" Margin="8,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
               </Grid>
             </Button>
@@ -181,7 +183,7 @@
                   <ColumnDefinition Width="22" />
                   <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
-                <Path Data="{StaticResource IconFolder}" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Stretch="Uniform" Width="18" Height="18" Margin="0" Grid.Column="0" Stroke="{Binding Path=Foreground, RelativeSource={RelativeSource AncestorType={x:Type Button}}}" />
+                <Path Data="{StaticResource IconGrid}" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Stretch="Uniform" Width="18" Height="18" Margin="0" Grid.Column="0" Stroke="{Binding Path=Foreground, RelativeSource={RelativeSource AncestorType={x:Type Button}}}" />
                 <TextBlock Text="Приложения" Tag="SidebarLabel" Grid.Column="1" Margin="8,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
               </Grid>
             </Button>
@@ -354,7 +356,7 @@
               </Border>
             </Border>
           </Popup>
-          <Button Name="HeaderAccountButton" Grid.Column="2" Content="Войти" Margin="0" Style="{StaticResource PrimaryButton}" Height="32" MinHeight="32" MinWidth="100" Padding="12,5" Click="HeaderAccountClicked" />
+          <Button Name="HeaderAccountButton" Grid.Column="2" Content="Войти в Apple ID" Margin="0" Style="{StaticResource PrimaryButton}" Height="32" MinHeight="32" MinWidth="142" Padding="12,5" Click="HeaderAccountClicked" />
         </Grid>
         <Grid Name="PageHost" Row="2" ClipToBounds="True">
           <ScrollViewer Name="OverviewPage" VerticalScrollBarVisibility="Auto" Focusable="False" HorizontalScrollBarVisibility="Disabled">
@@ -373,7 +375,7 @@
                       <ColumnDefinition Width="290" />
                     </Grid.ColumnDefinitions>
                     <Grid Name="OverviewPhoneHost" Column="0" ZIndex="2" MinHeight="0">
-                      <Image Name="OverviewHeroPhone" Source="RiftOverviewPhone.png" Stretch="Uniform" Visibility="Collapsed" Opacity="0" HorizontalAlignment="Center" VerticalAlignment="Center" Width="176" Height="350" />
+                      <Image Name="OverviewHeroPhone" Stretch="Uniform" Visibility="Collapsed" Opacity="0" HorizontalAlignment="Center" VerticalAlignment="Center" Width="176" Height="350"><Image.Source><CroppedBitmap SourceRect="180,30,660,1460"><CroppedBitmap.Source><BitmapImage UriSource="RiftOverviewPhone.png"/></CroppedBitmap.Source></CroppedBitmap></Image.Source></Image>
                       <Border Name="OverviewHeroDisconnected" Background="{DynamicResource RiftSurfaceSecondary}" BorderBrush="{DynamicResource RiftBorder}" BorderThickness="1" CornerRadius="18" HorizontalAlignment="Center" VerticalAlignment="Center" Width="176" Height="350">
                         <StackPanel VerticalAlignment="Center" Margin="10">
                           <Path Data="{StaticResource IconMobile}" Stroke="{DynamicResource RiftMuted}" StrokeThickness="1.7" Width="42" Height="54" Stretch="Uniform" HorizontalAlignment="Center" />
@@ -716,7 +718,7 @@
                           <TextBlock Grid.Column="3" Text="Загрузка" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource RiftMuted}" HorizontalAlignment="Center" />
                         </Grid>
                       </Border>
-                      <ListView Name="AppList" ToolTip="Приложения Apple ID" ScrollViewer.CanContentScroll="True" VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling" ScrollViewer.HorizontalScrollBarVisibility="Disabled" Grid.Row="6" Height="Auto" MinHeight="0" VerticalAlignment="Stretch" ScrollViewer.VerticalScrollBarVisibility="Auto" SelectionChanged="ApplicationSelectionChanged" SelectionMode="Extended">
+                      <ListView Name="AppList" ScrollViewer.ScrollChanged="LoadVisibleArtwork" ToolTip="Приложения Apple ID" ScrollViewer.CanContentScroll="True" VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling" ScrollViewer.HorizontalScrollBarVisibility="Disabled" Grid.Row="6" Height="Auto" MinHeight="0" VerticalAlignment="Stretch" ScrollViewer.VerticalScrollBarVisibility="Auto" SelectionChanged="ApplicationSelectionChanged" SelectionMode="Extended">
                         <ItemsControl.ItemTemplate>
                           <DataTemplate>
                             <Grid>
@@ -851,7 +853,7 @@
                   <TextBlock Name="SelectionSummary" Text="Выберите приложения" Foreground="#FFFFFF" VerticalAlignment="Center" Margin="0,0,18,0" />
                   <Button Name="BatchDownloadButton" Content="Скачать IPA" Click="DownloadSelection" Background="#FFFFFF" Foreground="#202024" />
                   <Button Name="BatchInstallButton" Content="Установить" Click="InstallSelection" Background="#414147" Foreground="#FFFFFF" />
-                  <Button Name="ArchiveRevealButton" Content="Показать файлы" Click="RevealArchiveSelection" Background="#414147" Foreground="#FFFFFF" />
+                  <Button Name="BatchUninstallButton" Content="Удалить с iPhone" Click="UninstallSelection" Background="#414147" Foreground="#FFFFFF"/><Button Name="ArchiveDeleteButton" Content="Удалить IPA" Click="DeleteArchiveSelection" Background="#414147" Foreground="#FFFFFF"/><Button Name="ArchiveRevealButton" Content="Показать файлы" Click="RevealArchiveSelection" Background="#414147" Foreground="#FFFFFF" />
                   <Button Content="Снять выделение" Click="ClearAppSelection" Background="Transparent" Foreground="#C8C8CC" />
                 </WrapPanel>
               </Border>
@@ -1294,7 +1296,7 @@
                 <Border Name="SettingsAppearanceCard" Grid.Column="1" Style="{StaticResource Card}" Margin="8,0,0,16">
                   <StackPanel>
                     <TextBlock Text="Внешний вид" FontWeight="SemiBold" FontSize="16" Margin="0,0,0,5" />
-                    <TextBlock Text="Тема Rift Manager. Системная тема следует настройке Windows." Foreground="{DynamicResource RiftMuted}" TextWrapping="Wrap" Margin="0,0,0,14" />
+                    <TextBlock Text="Тема NetDeck. Системная тема следует настройке Windows." Foreground="{DynamicResource RiftMuted}" TextWrapping="Wrap" Margin="0,0,0,14" />
                     <WrapPanel>
                       <Button Name="SystemThemeButton" Tag="System" Content="Системная" Click="ChooseTheme" />
                       <Button Name="LightThemeButton" Tag="Light" Content="Светлая" Click="ChooseTheme" />
@@ -1353,11 +1355,11 @@
                   <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
                     <Image Source="RiftLogo.png" Width="46" Height="46" Margin="0,0,12,0" />
                     <StackPanel VerticalAlignment="Center">
-                      <TextBlock Text="Rift Manager" FontWeight="SemiBold" FontSize="16" />
+                      <TextBlock Text="NetDeck" FontWeight="SemiBold" FontSize="16" />
                       <TextBlock Text="Devices. Freedom. Further." Foreground="{DynamicResource RiftMuted}" />
                     </StackPanel>
                   </StackPanel>
-                  <TextBlock Text="Версия 2.0.6 • Сборка 206 • UI3.1" FontWeight="SemiBold" Margin="0,0,0,8" Foreground="{DynamicResource RiftMuted}" FontSize="12" />
+                  <TextBlock Text="Версия 2.0.60 · Сборка 262 · Windows x64" FontWeight="SemiBold" Margin="0,0,0,8" Foreground="{DynamicResource RiftMuted}" FontSize="12" />
                   <WrapPanel Margin="0,0,0,12">
                     <Button Content="Документация" Click="OpenDocumentation" />
                     <Button Content="Поддержка" Click="OpenSupport" />
@@ -1382,7 +1384,7 @@
             </Grid.ColumnDefinitions>
             <Path Name="StatusIcon" Data="{StaticResource IconInfo}" Stroke="{DynamicResource RiftAccentText}" StrokeThickness="2" Width="20" Height="20" Stretch="Uniform" VerticalAlignment="Top" Margin="0,2,0,0" />
             <StackPanel Grid.Column="1" Margin="7,0,8,0">
-              <TextBlock Name="StatusTitle" Text="Rift Manager" FontWeight="SemiBold" Foreground="{DynamicResource RiftText}" />
+              <TextBlock Name="StatusTitle" Text="NetDeck" FontWeight="SemiBold" Foreground="{DynamicResource RiftText}" />
               <TextBlock Name="StatusText" Foreground="{DynamicResource RiftMuted}" TextWrapping="Wrap" MaxHeight="72" />
             </StackPanel>
             <Button Grid.Column="2" Content="×" Width="25" Height="25" MinHeight="25" Padding="0" Margin="0" VerticalAlignment="Top" ToolTip="Закрыть уведомление" Click="DismissStatus" />

@@ -60,7 +60,7 @@ public partial class MainWindow
                 {
                     var result = new List<IpaArchiveRow>();
                     if (!Directory.Exists(directory)) return result;
-                    foreach (string file in Directory.EnumerateFiles(directory, "*.ipa", SearchOption.TopDirectoryOnly))
+                    foreach (string file in new[] { directory, System.IO.Path.Combine(directory, "Local IPA") }.Where(Directory.Exists).SelectMany(folder => Directory.EnumerateFiles(folder, "*.ipa", SearchOption.TopDirectoryOnly)))
                     {
                         scan.Token.ThrowIfCancellationRequested();
                         var info = new FileInfo(file);
@@ -124,6 +124,10 @@ public partial class MainWindow
         BatchInstallButton.IsEnabled = count > 0 && SelectedDevice is not null && (_archiveMode || _authorizedThisRun);
         ArchiveRevealButton.Visibility = _archiveMode ? Visibility.Visible : Visibility.Collapsed;
         ArchiveRevealButton.IsEnabled = count > 0;
+        ArchiveDeleteButton.Visibility = _archiveMode ? Visibility.Visible : Visibility.Collapsed;
+        ArchiveDeleteButton.IsEnabled = count > 0;
+        BatchUninstallButton.Visibility = !_archiveMode && !_appleIdMode ? Visibility.Visible : Visibility.Collapsed;
+        BatchUninstallButton.IsEnabled = count > 0 && SelectedDevice is not null;
         InspectorToggle.IsEnabled = !_archiveMode;
         if (_archiveMode) ApplicationInspectorCard.Visibility = Visibility.Collapsed;
     }
@@ -164,6 +168,41 @@ public partial class MainWindow
         foreach (var row in IpaArchiveList.SelectedItems.Cast<IpaArchiveRow>().Take(10))
             if (File.Exists(row.Path)) System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("explorer.exe")
                 { UseShellExecute = true, ArgumentList = { "/select,", row.Path } });
+    }
+    private void DeleteArchiveSelection(object sender, RoutedEventArgs e)
+    {
+        var rows = IpaArchiveList.SelectedItems.Cast<IpaArchiveRow>().ToArray();
+        if (rows.Length == 0 || !RiftAlertWindow.Confirm(this, "Удалить IPA из архива?", $"Файлов: {rows.Length}. Они будут перемещены в Корзину Windows. Приложения на iPhone не изменятся.", "Удалить IPA")) return;
+        SafeAsync(async () =>
+        {
+            await Task.Run(() => { foreach (var row in rows) if (File.Exists(row.Path)) Microsoft.VisualBasic.FileIO.FileSystem.DeleteFile(row.Path, Microsoft.VisualBasic.FileIO.UIOption.OnlyErrorDialogs, Microsoft.VisualBasic.FileIO.RecycleOption.SendToRecycleBin); });
+            RefreshIpaArchive(null, null);
+        });
+    }
+    private void UninstallSelection(object sender, RoutedEventArgs e)
+    {
+        var rows = InstalledAppsList.SelectedItems.Cast<InstalledAppTile>().ToArray(); var device = SelectedDevice;
+        if (device is null || rows.Length == 0 || !RiftAlertWindow.Confirm(this, "Удалить приложения с iPhone?", $"Приложений: {rows.Length}. Их данные на выбранном iPhone тоже будут удалены. Сохранённые IPA останутся в архиве.", "Удалить с iPhone")) return;
+        SafeAsync(async () =>
+        {
+            foreach (var row in rows)
+            {
+                if (SelectedDevice?.Udid != device.Udid) throw new IOException("Выбранный iPhone изменился. Удаление остановлено.");
+                await _devices.UninstallAsync(device, row.BundleId);
+            }
+            LoadInstalledApps(this, new RoutedEventArgs()); SetStatus("Приложения удалены с iPhone.", NoticeKind.Success);
+        });
+    }
+    private void LoadVisibleArtwork(object sender, ScrollChangedEventArgs e)
+    {
+        if (App.IsUiSmoke || sender is not ListView view || view.ItemsSource is not StoreAppTile[] rows || _storeArtworkCancellation is null) return;
+        if (Math.Abs(e.VerticalChange) < 1 && e.ViewportHeightChange == 0) return;
+        int start = Math.Clamp((int)e.VerticalOffset - 10, 0, Math.Max(0, rows.Length - 1));
+        var token = _storeArtworkCancellation.Token;
+        _ = StoreAppArtwork.LoadAsync(rows.Skip(start).Take(100).ToArray(), (tile, icon) => Dispatcher.BeginInvoke((Action)(() =>
+        {
+            if (!token.IsCancellationRequested && AppList.ItemsSource == rows) tile.Icon = icon;
+        })), token, _artworkCountry);
     }
     private void ScheduleDownloadRefresh()
     {

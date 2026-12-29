@@ -32,7 +32,22 @@ public sealed class BackupService(ToolRunner runner)
 		return "BackupNext/idevicebackup2.exe";
 	}
 
-	public async Task<string> CreateAsync(RiftDevice device, string root, string displayName, Action<string, double?>? progress, CancellationToken ct)
+    public async Task<bool?> ReadEncryptionStateAsync(RiftDevice device, CancellationToken ct)
+    {
+        var result = await runner.RunAsync("ideviceinfo.exe", new[] { "-u", device.Udid, "-q", "com.apple.mobile.backup", "-k", "WillEncrypt" }, cancellationToken: ct);
+        return result.Success ? BackupManifest.ParseDeviceEncryptionState(result.Output) : null;
+    }
+    public async Task EnableEncryptionAsync(RiftDevice device, string password, CancellationToken ct)
+    {
+        if (password.Length is 0 or > 4096) throw new ArgumentException("Введите пароль резервной копии (до 4096 символов).");
+        var result = await runner.RunAsync(BackupBackend(), new[] { "-u", device.Udid, "encryption", "on" }, cancellationToken: ct,
+            environment: new Dictionary<string, string> { ["BACKUP_PASSWORD_NEW"] = password });
+        if (!result.Success || !result.Output.Contains("Backup encryption has been enabled successfully", StringComparison.OrdinalIgnoreCase))
+            throw new IOException("Не удалось включить шифрование резервной копии. Подтвердите действие кодом на iPhone. " + result.Output.Trim());
+        if (await ReadEncryptionStateAsync(device, ct) != true) throw new IOException("iPhone не подтвердил включение шифрования. Создание копии остановлено.");
+    }
+
+	public async Task<string> CreateAsync(RiftDevice device, string root, string displayName, Action<string, double?>? progress, CancellationToken ct, bool requireEncryption = false)
 	{
 		Directory.CreateDirectory(root);
 		string destination = Path.Combine(root, $"{DateTime.Now:yyyy-MM-dd_HH-mm-ss}_{device.Udid}");
@@ -63,7 +78,11 @@ public sealed class BackupService(ToolRunner runner)
 			{
 				throw new IOException("Утилита сообщила об успехе, но резервная копия неполная. Папка сохранена для диагностики.");
 			}
-			File.WriteAllText(Path.Combine(destination, "RiftBackup.json"), JsonSerializer.Serialize(new BackupMetadata(displayName, device.Name, device.SystemVersion, device.Udid, DateTimeOffset.Now)));
+            bool? encrypted = BackupManifest.IsEncrypted(Path.Combine(deviceFolder, "Manifest.plist"));
+            if (requireEncryption && encrypted != true) throw new IOException("Шифрование готовой копии не подтверждено манифестом. Копия не помечена успешной.");
+            if (BackupManifest.SnapshotState(Path.Combine(deviceFolder, "Status.plist")) != "finished") throw new IOException("iPhone не подтвердил завершение резервной копии.");
+            long size = await Task.Run(() => Directory.EnumerateFiles(deviceFolder, "*", SearchOption.AllDirectories).Sum(file => new FileInfo(file).Length), ct);
+            File.WriteAllText(Path.Combine(destination, "RiftBackup.json"), JsonSerializer.Serialize(new BackupMetadata(displayName, device.Name, device.SystemVersion, device.Udid, DateTimeOffset.Now, size, encrypted)));
 			File.WriteAllText(Path.Combine(destination, "RiftBackup.complete"), $"{DateTimeOffset.Now:O}\n{device.Udid}\n");
 			return destination;
 		}
@@ -156,8 +175,8 @@ public sealed class BackupService(ToolRunner runner)
 						string path = Path.Combine(text, "RiftBackup.json");
 						BackupMetadata backupMetadata = (File.Exists(path) ? JsonSerializer.Deserialize<BackupMetadata>(File.ReadAllText(path)) : null);
 						DateTimeOffset date = backupMetadata?.CreatedAt ?? new DateTimeOffset(Directory.GetCreationTime(text));
-						long num = 0L;
-						foreach (string current in Directory.EnumerateFiles(text, "*", SearchOption.AllDirectories))
+						long num = backupMetadata?.SizeBytes ?? 0L;
+						foreach (string current in backupMetadata?.SizeBytes is > 0 ? Array.Empty<string>() : Directory.EnumerateFiles(text, "*", SearchOption.AllDirectories))
 						{
 							try
 							{
@@ -170,7 +189,7 @@ public sealed class BackupService(ToolRunner runner)
 							{
 							}
 						}
-						list.Add(new BackupEntry(text, string.IsNullOrWhiteSpace(backupMetadata?.DisplayName) ? "—" : backupMetadata.DisplayName, backupMetadata?.DeviceName ?? "—", backupMetadata?.IosVersion ?? "—", date, num, Complete: true));
+						list.Add(new BackupEntry(text, string.IsNullOrWhiteSpace(backupMetadata?.DisplayName) ? "—" : backupMetadata.DisplayName, backupMetadata?.DeviceName ?? "—", backupMetadata?.IosVersion ?? "—", date, num, Complete: true, IsEncrypted: backupMetadata?.Encrypted));
 					}
 				}
 				catch (IOException)

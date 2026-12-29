@@ -95,7 +95,7 @@ public sealed class ToolRunner
 						}
 						else
 						{
-							current.WriteByte(buffer[i]);
+							if (current.Length < 16 * 1024 * 1024) current.WriteByte(buffer[i]);
 						}
 					}
 				}
@@ -118,6 +118,7 @@ public sealed class ToolRunner
 				lock (lines)
 				{
 					lines.AppendLine(line);
+                    if (lines.Length > 16 * 1024 * 1024) lines.Remove(0, lines.Length - 16 * 1024 * 1024);
 				}
 				output?.Invoke(line);
 			}

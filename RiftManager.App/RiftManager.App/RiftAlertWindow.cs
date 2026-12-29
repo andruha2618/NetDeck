@@ -9,7 +9,7 @@ internal sealed class RiftAlertWindow : Window
 {
 	private RiftAlertWindow(string title, string message, string? detail, string? action)
 	{
-		Title = "Rift Manager";
+		Title = "NetDeck";
 		Width = 450.0;
 		MinHeight = 215.0;
 		MaxHeight = 490.0;

@@ -21,13 +21,8 @@
     <ApplicationDefinition Include="RiftManager.App/App.xaml" />
     <Page Remove="RiftManager.App/App.xaml" />
     <Resource Include="fonts/manrope.ttf;RiftManager.App/*.png" />
-    <Content Include="../README_RU.md;../RECOVERY.md;../AUTH_PORT.md" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest">
-      <Link>%(Filename)%(Extension)</Link>
-      <TargetPath>%(Filename)%(Extension)</TargetPath>
-    </Content>
-    <Content Include="../checks/AUTH_VERIFICATION.md" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest">
-      <Link>checks/AUTH_VERIFICATION.md</Link>
-      <TargetPath>checks/AUTH_VERIFICATION.md</TargetPath>
+    <Content Include="../README_WINDOWS.md" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest">
+      <Link>README_RU.md</Link><TargetPath>README_RU.md</TargetPath>
     </Content>
     <Content Include="NativeRuntime/**/*" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest">
       <Link>%(RecursiveDir)%(Filename)%(Extension)</Link>

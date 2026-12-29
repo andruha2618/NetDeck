@@ -2,7 +2,7 @@ using System;
 
 namespace RiftManager.Core;
 
-public sealed record BackupEntry(string Path, string Name, string DeviceName, string IosVersion, DateTimeOffset Date, long Size, bool Complete)
+public sealed record BackupEntry(string Path, string Name, string DeviceName, string IosVersion, DateTimeOffset Date, long Size, bool Complete, bool? IsEncrypted = null)
 {
 	public string DateText => Date.ToString("dd.MM.yyyy HH:mm");
 
@@ -34,7 +34,7 @@ public sealed record BackupEntry(string Path, string Name, string DeviceName, st
 		}
 	}
 
-	public string Encryption => "—";
+	public string Encryption => IsEncrypted switch { true => "Зашифрована", false => "Без шифрования", _ => "Не определено" };
 
 	public override string ToString()
 	{

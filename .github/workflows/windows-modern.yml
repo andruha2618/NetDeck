@@ -17,7 +17,7 @@ jobs:
       - name: Logic regression tests
         shell: pwsh
         run: |
-          foreach ($name in @('AuthRegression','PurchaseRegression','ResponsiveRegression','ImageQualityRegression','TransferRegression')) {
+          foreach ($name in @('AuthRegression','PurchaseRegression','ResponsiveRegression','ImageQualityRegression','TransferRegression','BackupRegression')) {
             dotnet run --project "Tests/$name/$name.csproj" -c Release
             if ($LASTEXITCODE -ne 0) { throw "Regression failed: $name" }
           }

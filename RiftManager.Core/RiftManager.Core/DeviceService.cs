@@ -58,6 +58,13 @@ public sealed class DeviceService(ToolRunner runner)
 		}
 	}
 
+    public async Task UninstallAsync(RiftDevice device, string bundleId, CancellationToken ct = default)
+    {
+        if (string.IsNullOrWhiteSpace(bundleId) || bundleId.Length > 255 || bundleId.Any(char.IsWhiteSpace)) throw new ArgumentException("Некорректный Bundle ID.");
+        var result = await runner.RunAsync("ideviceinstaller.exe", new[] { "-u", device.Udid, "-U", bundleId }, cancellationToken: ct);
+        if (!result.Success) throw new IOException("Удаление не выполнено: " + result.Output.Trim());
+    }
+
 	public async Task<DeviceTelemetry> GetTelemetryAsync(RiftDevice device, CancellationToken ct = default(CancellationToken))
 	{
 		Task<long?> totalTask = ReadNumberAsync("com.apple.disk_usage", "TotalDiskCapacity");

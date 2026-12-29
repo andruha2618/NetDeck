@@ -15,7 +15,7 @@ public sealed class DownloadJob(StoreApp app, bool installAfter, bool acquireFre
     public DownloadControl Control { get; } = new();
     public bool ControlBusy { get; set; }
     public string PauseLabel => Status == "Приостановлено" ? "Продолжить" : "Пауза";
-    public Visibility PauseVisibility => Control.IsReady && Status is "Подготовка" or "Загрузка" or "Приостановлено" ? Visibility.Visible : Visibility.Collapsed;
+    public Visibility PauseVisibility => Control.IsReady && Status is "Подготовка" or "Загрузка" or "Приостановлено" or "Повтор соединения" ? Visibility.Visible : Visibility.Collapsed;
     public string RemainingText => TotalBytes > TransferredBytes && SpeedBytesPerSecond > 0 ? "Осталось ≈ " + TimeSpan.FromSeconds(Math.Min(863999, (TotalBytes.Value - TransferredBytes) / SpeedBytesPerSecond)).ToString(@"hh\:mm\:ss") : "";
 
 	private long _transferredBytes;
@@ -164,7 +164,7 @@ public sealed class DownloadJob(StoreApp app, bool installAfter, bool acquireFre
 		get
 		{
 			string status = Status;
-			if (status == "Подготовка" || status == "Загрузка")
+			if (status is "Подготовка" or "Загрузка" or "Приостановлено" or "Повтор соединения" or "Проверка IPA" or "Подготовка IPA")
 			{
 				return Visibility.Visible;
 			}
@@ -183,6 +183,9 @@ public sealed class DownloadJob(StoreApp app, bool installAfter, bool acquireFre
 			case "Подготовка":
 			case "Загрузка":
             case "Приостановлено":
+            case "Повтор соединения":
+            case "Проверка IPA":
+            case "Подготовка IPA":
 			case "Установка":
 				flag = true;
 				break;

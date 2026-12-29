@@ -36,357 +36,6 @@ public partial class MainWindow : Window, IComponentConnector, IStyleConnector
 
 	private sealed record SavedPaths(string Downloads, string Backups, string? Theme = null);
 
-	[Serializable]
-	[CompilerGenerated]
-	private sealed class _003C_003Ec
-	{
-		public static readonly _003C_003Ec _003C_003E9 = new _003C_003Ec();
-
-		public static Action<string> _003C_003E9__75_1;
-
-		public static Func<RiftDevice, string> _003C_003E9__86_0;
-
-		public static Func<StoreApp, StoreAppTile> _003C_003E9__99_0;
-
-		public static Func<InstalledAppTile, bool> _003C_003E9__99_1;
-
-		public static Func<InstalledAppTile, string> _003C_003E9__99_2;
-
-		public static Func<IGrouping<string, InstalledAppTile>, string> _003C_003E9__99_3;
-
-		public static Func<IGrouping<string, InstalledAppTile>, BitmapSource> _003C_003E9__99_4;
-
-		public static Func<InstalledApp, InstalledAppTile> _003C_003E9__105_1;
-
-		public static Func<InstalledAppTile, InstalledApp> _003C_003E9__105_4;
-
-		public static Func<StoreApp, bool> _003C_003E9__106_0;
-
-		public static Func<StoreApp, string> _003C_003E9__106_1;
-
-		public static Func<IGrouping<string, StoreApp>, string> _003C_003E9__106_2;
-
-		public static Func<IGrouping<string, StoreApp>, long> _003C_003E9__106_3;
-
-		public static Func<InstalledAppTile, InstalledApp> _003C_003E9__106_4;
-
-		public static Func<InstalledAppTile, string> _003C_003E9__109_1;
-
-		public static Func<InstalledAppTile, string> _003C_003E9__109_2;
-
-		public static Func<InstalledAppTile, string> _003C_003E9__109_3;
-
-		public static Action<string> _003C_003E9__114_5;
-
-		public static Func<DownloadJob, bool> _003C_003E9__124_0;
-
-		public static Func<DownloadJob, string> _003C_003E9__124_3;
-
-		public static Func<DownloadJob, DateTimeOffset> _003C_003E9__124_4;
-
-		public static Func<DownloadJob, bool> _003C_003E9__124_9;
-
-		public static Func<DownloadJob, bool> _003C_003E9__124_10;
-
-		public static Func<DownloadJob, bool> _003C_003E9__124_11;
-
-		public static Func<DownloadJob, bool> _003C_003E9__124_12;
-
-		public static Func<DownloadJob, bool> _003C_003E9__124_5;
-
-		public static Func<DownloadJob, double> _003C_003E9__124_6;
-
-		public static Func<DownloadJob, long> _003C_003E9__124_7;
-
-		public static Func<DownloadJob, string> _003C_003E9__125_0;
-
-		public static Func<DownloadJob, bool> _003C_003E9__126_0;
-
-		public static Func<string, bool> _003C_003E9__131_0;
-
-		public static Func<string, bool> _003C_003E9__132_0;
-
-		public static Func<MediaItem, MediaTile> _003C_003E9__147_0;
-
-		public static Func<MediaTile, bool> _003C_003E9__148_0;
-
-		public static Func<MediaTile, MediaItem> _003C_003E9__155_0;
-
-		public static Func<MediaItem, long> _003C_003E9__155_1;
-
-		public static Func<MediaItem, int, (MediaItem item, int index)> _003C_003E9__155_2;
-
-		public static Func<InstalledApp, FileLocation> _003C_003E9__158_0;
-
-		public static Func<string, long> _003C_003E9__168_2;
-
-		public static Func<string, int, (string path, int index)> _003C_003E9__168_3;
-
-		public static Func<AfcItem, long> _003C_003E9__170_2;
-
-		public static Func<AfcItem, int, (AfcItem value, int index)> _003C_003E9__170_3;
-
-		public static RoutedEventHandler _003C_003E9__185_0;
-
-		public static RoutedEventHandler _003C_003E9__185_1;
-
-		internal void _003CInstallSelectedLocal_003Eb__75_1(string line)
-		{
-			RiftLog.Info(line);
-		}
-
-		internal string _003CPollDevicesAsync_003Eb__86_0(RiftDevice device)
-		{
-			return device.Udid;
-		}
-
-		internal StoreAppTile _003CShowStoreApps_003Eb__99_0(StoreApp app)
-		{
-			return new StoreAppTile(app);
-		}
-
-		internal bool _003CShowStoreApps_003Eb__99_1(InstalledAppTile tile)
-		{
-			return tile.Icon != null;
-		}
-
-		internal string _003CShowStoreApps_003Eb__99_2(InstalledAppTile tile)
-		{
-			return tile.BundleId;
-		}
-
-		internal string _003CShowStoreApps_003Eb__99_3(IGrouping<string, InstalledAppTile> group)
-		{
-			return group.Key;
-		}
-
-		internal BitmapSource _003CShowStoreApps_003Eb__99_4(IGrouping<string, InstalledAppTile> group)
-		{
-			return group.First().Icon;
-		}
-
-		internal InstalledAppTile _003CLoadInstalledApps_003Eb__105_1(InstalledApp app)
-		{
-			return new InstalledAppTile(app);
-		}
-
-		internal InstalledApp _003CLoadInstalledApps_003Eb__105_4(InstalledAppTile tile)
-		{
-			return tile.App;
-		}
-
-		internal bool _003CEnrichInstalledFromPurchases_003Eb__106_0(StoreApp app)
-		{
-			if (app.AdamId > 0)
-			{
-				return !string.IsNullOrWhiteSpace(app.BundleId);
-			}
-			return false;
-		}
-
-		internal string _003CEnrichInstalledFromPurchases_003Eb__106_1(StoreApp app)
-		{
-			return app.BundleId;
-		}
-
-		internal string _003CEnrichInstalledFromPurchases_003Eb__106_2(IGrouping<string, StoreApp> group)
-		{
-			return group.Key;
-		}
-
-		internal long _003CEnrichInstalledFromPurchases_003Eb__106_3(IGrouping<string, StoreApp> group)
-		{
-			return group.First().AdamId;
-		}
-
-		internal InstalledApp _003CEnrichInstalledFromPurchases_003Eb__106_4(InstalledAppTile tile)
-		{
-			return tile.App;
-		}
-
-		internal string _003CApplyInstalledFilter_003Eb__109_1(InstalledAppTile app)
-		{
-			return app.App.Version;
-		}
-
-		internal string _003CApplyInstalledFilter_003Eb__109_2(InstalledAppTile app)
-		{
-			return app.Name;
-		}
-
-		internal string _003CApplyInstalledFilter_003Eb__109_3(InstalledAppTile app)
-		{
-			return app.Name;
-		}
-
-		internal void _003CStartDownload_003Eb__114_5(string line)
-		{
-			RiftLog.Info(line);
-		}
-
-		internal bool _003CRefreshDownloads_003Eb__124_0(DownloadJob job)
-		{
-			switch (job.Status)
-			{
-			case "В очереди":
-			case "Подготовка":
-			case "Загрузка":
-			case "Установка":
-				return true;
-			default:
-				return false;
-			}
-		}
-
-		internal string _003CRefreshDownloads_003Eb__124_3(DownloadJob job)
-		{
-			return job.Name;
-		}
-
-		internal DateTimeOffset _003CRefreshDownloads_003Eb__124_4(DownloadJob job)
-		{
-			return job.StartedAt;
-		}
-
-		internal bool _003CRefreshDownloads_003Eb__124_9(DownloadJob job)
-		{
-			return _003CRefreshDownloads_003Eg__Group_007C124_1(job) == "Active";
-		}
-
-		internal bool _003CRefreshDownloads_003Eb__124_10(DownloadJob job)
-		{
-			return _003CRefreshDownloads_003Eg__Group_007C124_1(job) == "Queued";
-		}
-
-		internal bool _003CRefreshDownloads_003Eb__124_11(DownloadJob job)
-		{
-			return _003CRefreshDownloads_003Eg__Group_007C124_1(job) == "Finished";
-		}
-
-		internal bool _003CRefreshDownloads_003Eb__124_12(DownloadJob job)
-		{
-			return _003CRefreshDownloads_003Eg__Group_007C124_1(job) == "Failed";
-		}
-
-		internal bool _003CRefreshDownloads_003Eb__124_5(DownloadJob job)
-		{
-			return _003CRefreshDownloads_003Eg__Group_007C124_1(job) == "Active";
-		}
-
-		internal double _003CRefreshDownloads_003Eb__124_6(DownloadJob job)
-		{
-			return job.SpeedBytesPerSecond;
-		}
-
-		internal long _003CRefreshDownloads_003Eb__124_7(DownloadJob job)
-		{
-			return job.TransferredBytes;
-		}
-
-		internal string _003CUpdateOverviewActivity_003Eb__125_0(DownloadJob job)
-		{
-			return $"{job.Name} · {job.Status} · {job.ProgressText}";
-		}
-
-		internal bool _003CClearCompletedDownloads_003Eb__126_0(DownloadJob job)
-		{
-			string status = job.Status;
-			if (status == "Загружено" || status == "Установлено")
-			{
-				return true;
-			}
-			return false;
-		}
-
-		internal bool _003COpenIpaQueue_003Eb__131_0(string path)
-		{
-			if (File.Exists(path))
-			{
-				return string.Equals(System.IO.Path.GetExtension(path), ".ipa", StringComparison.OrdinalIgnoreCase);
-			}
-			return false;
-		}
-
-		internal bool _003CIpaDragOver_003Eb__132_0(string path)
-		{
-			return string.Equals(System.IO.Path.GetExtension(path), ".ipa", StringComparison.OrdinalIgnoreCase);
-		}
-
-		internal MediaTile _003CRenderMediaPage_003Eb__147_0(MediaItem item)
-		{
-			return new MediaTile(item);
-		}
-
-		internal bool _003CLoadThumbnailsAsync_003Eb__148_0(MediaTile tile)
-		{
-			if (!tile.Item.IsVideo)
-			{
-				long size = tile.Item.File.Size;
-				if (size > 0)
-				{
-					return size <= 12000000;
-				}
-				return false;
-			}
-			return false;
-		}
-
-		internal MediaItem _003CExportMediaAsync_003Eb__155_0(MediaTile tile)
-		{
-			return tile.Item;
-		}
-
-		internal long _003CExportMediaAsync_003Eb__155_1(MediaItem item)
-		{
-			return Math.Max(0L, item.File.Size);
-		}
-
-		internal (MediaItem item, int index) _003CExportMediaAsync_003Eb__155_2(MediaItem item, int index)
-		{
-			return (item: item, index: index);
-		}
-
-		internal FileLocation _003CUpdateFileLocationsAsync_003Eb__158_0(InstalledApp app)
-		{
-			return new FileLocation(app.Name, app.BundleId);
-		}
-
-		internal long _003CImportFile_003Eb__168_2(string path)
-		{
-			return new FileInfo(path).Length;
-		}
-
-		internal (string path, int index) _003CImportFile_003Eb__168_3(string path, int index)
-		{
-			return (path: path, index: index);
-		}
-
-		internal long _003CExportFile_003Eb__170_2(AfcItem item)
-		{
-			return Math.Max(0L, item.Size);
-		}
-
-		internal (AfcItem value, int index) _003CExportFile_003Eb__170_3(AfcItem value, int index)
-		{
-			return (value: value, index: index);
-		}
-
-		internal void _003COpenSupport_003Eb__185_0(object sender, RoutedEventArgs args)
-		{
-			Process.Start(new ProcessStartInfo("mailto:f4st3d@icloud.com?subject=Rift%20Manager%20Support")
-			{
-				UseShellExecute = true
-			});
-		}
-
-		internal void _003COpenSupport_003Eb__185_1(object sender, RoutedEventArgs args)
-		{
-			Process.Start(new ProcessStartInfo("https://t.me/rift_dev")
-			{
-				UseShellExecute = true
-			});
-		}
-	}
 
 	private readonly ToolRunner _runner = new ToolRunner();
 
@@ -511,6 +160,7 @@ public partial class MainWindow : Window, IComponentConnector, IStyleConnector
 	private string _downloadsDirectory = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Personal), "Rift Manager", "Downloads");
 
 	private string? _activeAccount;
+    private string _artworkCountry = "us";
 
 	private readonly PurchaseLibrary _purchaseLibrary = new PurchaseLibrary(System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Rift Manager", "History"));
 
@@ -586,6 +236,7 @@ public partial class MainWindow : Window, IComponentConnector, IStyleConnector
 	public MainWindow()
 	{
 		InitializeComponent();
+        SourceInitialized += (_, _) => AttachNativeWindow();
 		Rect workArea = SystemParameters.WorkArea;
 		MinWidth = Math.Min(640.0, Math.Max(320.0, workArea.Width - 24.0));
 		MinHeight = Math.Min(480.0, Math.Max(300.0, workArea.Height - 24.0));
@@ -667,6 +318,7 @@ public partial class MainWindow : Window, IComponentConnector, IStyleConnector
             if (App.IsUiSmoke) { await RunUiSmokeAsync(); return; }
 			ResetSavedSessionAsync();
 			await SafeAsync(UpdateDevicesAsync);
+            _deviceTimer.Interval = TimeSpan.FromSeconds(15);
 			_deviceTimer.Start();
 		};
 		Closed += (object? _, EventArgs _) =>
@@ -675,7 +327,8 @@ public partial class MainWindow : Window, IComponentConnector, IStyleConnector
 			_archiveScan?.Cancel();
             _mediaScanCancellation?.Cancel();
 			_thumbnailCancellation?.Cancel();
-			_store.Dispose();
+			DetachNativeWindow();
+            _store.Dispose();
 			_windowsPhotos.Dispose();
 		};
 		Closing += async (object? _, CancelEventArgs args) =>
@@ -1187,7 +840,8 @@ public partial class MainWindow : Window, IComponentConnector, IStyleConnector
 		}
 		try
 		{
-			return Directory.EnumerateFiles(_downloadsDirectory, $"*-{store.AdamId}.ipa").FirstOrDefault();
+            return _ipaArchive.FirstOrDefault(row => string.Equals(row.BundleId, store.BundleId, StringComparison.OrdinalIgnoreCase) && File.Exists(row.Path))?.Path
+                ?? Directory.EnumerateFiles(_downloadsDirectory, $"*-{store.AdamId}.ipa").FirstOrDefault();
 		}
 		catch (IOException)
 		{
@@ -1363,7 +1017,7 @@ public partial class MainWindow : Window, IComponentConnector, IStyleConnector
 			ScaleTransform scaleTransform = (ScaleTransform)StatusLifetime.RenderTransform;
 			scaleTransform.BeginAnimation(ScaleTransform.ScaleXProperty, null);
 			scaleTransform.ScaleX = 1.0;
-			scaleTransform.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(1.0, 0.0, TimeSpan.FromSeconds((kind == NoticeKind.Error) ? 8 : ((kind == NoticeKind.Warning) ? 6 : 4)))
+            if (SystemParameters.ClientAreaAnimation) scaleTransform.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(1.0, 0.0, TimeSpan.FromSeconds((kind == NoticeKind.Error) ? 8 : ((kind == NoticeKind.Warning) ? 6 : 4)))
 			{
 				FillBehavior = FillBehavior.HoldEnd
 			});
@@ -1433,7 +1087,7 @@ public partial class MainWindow : Window, IComponentConnector, IStyleConnector
 
 	private async Task PollDevicesAsync()
 	{
-		if (_devicePollBusy)
+		if (_devicePollBusy || !RuntimeCheck.Inspect().DeviceToolsAvailable)
 		{
 			return;
 		}
@@ -1442,7 +1096,7 @@ public partial class MainWindow : Window, IComponentConnector, IStyleConnector
 		{
 			IReadOnlyList<string> ids = await _devices.GetConnectedIdsAsync();
 			string[] known = _deviceSelection.Devices.Select((RiftDevice device) => device.Udid).ToArray();
-			if (ids.SequenceEqual(known))
+			if (ids.ToHashSet(StringComparer.OrdinalIgnoreCase).SetEquals(known))
 			{
 				_missingDevicePolls = 0;
 			}
@@ -1697,6 +1351,7 @@ public partial class MainWindow : Window, IComponentConnector, IStyleConnector
 			BackupDeviceStatus.Text = "●  Нет подключения";
 			CreateBackupButton.IsEnabled = false;
 		}
+        UpdateSelectionActions();
 		UpdateOverviewHero(selected != null);
 		if (FileLocationPicker != null)
 		{
@@ -1731,62 +1386,16 @@ public partial class MainWindow : Window, IComponentConnector, IStyleConnector
 		}
 	}
 
-	private void UpdateOverviewHero(bool connected)
-	{
-		int generation = ++_heroAnimationGeneration;
-		FrameworkElement[] panels = new FrameworkElement[4] { OverviewHeroPanelApplications, OverviewHeroPanelFiles, OverviewHeroPanelBackups, OverviewHeroPanelDownloads };
-		if (!SystemParameters.ClientAreaAnimation)
-		{
-			OverviewHeroPhone.BeginAnimation(UIElement.OpacityProperty, null);
-			OverviewHeroPhone.Opacity = (connected ? 1 : 0);
-			OverviewHeroPhone.Visibility = ((!connected) ? Visibility.Collapsed : Visibility.Visible);
-			OverviewHeroPanels.Visibility = ((!connected) ? Visibility.Collapsed : Visibility.Visible);
-			OverviewHeroPanels.Opacity = (connected ? 1 : 0);
-			OverviewHeroDisconnected.Visibility = (connected ? Visibility.Collapsed : Visibility.Visible);
-			FrameworkElement[] array = panels;
-			foreach (FrameworkElement obj in array)
-			{
-				obj.BeginAnimation(UIElement.OpacityProperty, null);
-				obj.Opacity = (connected ? 1 : 0);
-				obj.RenderTransform = new TranslateTransform();
-			}
-			return;
-		}
-		if (connected)
-		{
-			OverviewHeroDisconnected.Visibility = Visibility.Collapsed;
-			OverviewHeroPhone.Visibility = Visibility.Visible;
-			OverviewHeroPanels.Visibility = Visibility.Visible;
-			OverviewHeroPanels.Opacity = 1.0;
-			OverviewHeroPhone.BeginAnimation(UIElement.OpacityProperty, HeroFade(0.0, 1.0, 260, 0));
-			for (int j = 0; j < panels.Length; j++)
-			{
-				TranslateTransform slide = new TranslateTransform();
-				panels[j].RenderTransform = slide;
-				slide.BeginAnimation(TranslateTransform.XProperty, HeroFade(-35.0, 0.0, 260, 90 + j * 85));
-				panels[j].BeginAnimation(UIElement.OpacityProperty, HeroFade(0.0, 1.0, 220, 90 + j * 85));
-			}
-			return;
-		}
-		for (int k = 0; k < panels.Length; k++)
-		{
-			TranslateTransform slide2 = new TranslateTransform();
-			panels[k].RenderTransform = slide2;
-			slide2.BeginAnimation(TranslateTransform.XProperty, HeroFade(0.0, -35.0, 190, (panels.Length - 1 - k) * 45));
-			panels[k].BeginAnimation(UIElement.OpacityProperty, HeroFade(1.0, 0.0, 170, (panels.Length - 1 - k) * 45));
-		}
-		DoubleAnimation phoneFade = HeroFade(1.0, 0.0, 190, 170);
-		phoneFade.Completed += (object? _, EventArgs _) =>
-		{
-			if (generation == _heroAnimationGeneration)
-			{
-				OverviewHeroPhone.Visibility = Visibility.Collapsed;
-				OverviewHeroPanels.Visibility = Visibility.Collapsed;
-				OverviewHeroDisconnected.Visibility = Visibility.Visible;
-			}
-		};
-		OverviewHeroPhone.BeginAnimation(UIElement.OpacityProperty, phoneFade);
-	}
+    private void UpdateOverviewHero(bool connected)
+    {
+        ++_heroAnimationGeneration;
+        OverviewHeroPanels.Visibility = Visibility.Collapsed;
+        OverviewHeroPhone.BeginAnimation(UIElement.OpacityProperty, null);
+        OverviewHeroPhone.Visibility = connected ? Visibility.Visible : Visibility.Collapsed;
+        OverviewHeroDisconnected.Visibility = connected ? Visibility.Collapsed : Visibility.Visible;
+        OverviewHeroPhone.Opacity = 1;
+        if (connected) RiftVisuals.Reveal(OverviewHeroPhone);
+    }
 
 	private static DoubleAnimation HeroFade(double from, double to, int durationMs, int delayMs)
 	{
@@ -1852,6 +1461,7 @@ public partial class MainWindow : Window, IComponentConnector, IStyleConnector
 					_authorizedThisRun = true;
                     UpdateSelectionActions();
 					_activeAccount = account;
+                    try { _artworkCountry = await _store.GetCountryAsync(token); } catch (IOException) { _artworkCountry = "us"; }
 					HeaderAccountButton.Content = "Выйти";
 					SettingsLoginButton.Content = "Выйти";
 					_accountDeviceUdid = SelectedDevice?.Udid;
@@ -1993,10 +1603,11 @@ public partial class MainWindow : Window, IComponentConnector, IStyleConnector
 		_storeArtworkCancellation?.Cancel();
 		_storeArtworkCancellation = new CancellationTokenSource();
 		CancellationToken token = _storeArtworkCancellation.Token;
-		StoreAppTile[] tiles = (from app in LibrarySearch.Filter(apps, SearchInput.Text)
+		var installedIds = _installedApps.Select(item => item.BundleId).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        StoreAppTile[] tiles = (from app in LibrarySearch.Filter(apps, SearchInput.Text)
 			select new StoreAppTile(app)
 			{
-				InstalledText = (_installedApps.Any((InstalledApp installed) => string.Equals(installed.BundleId, app.BundleId, StringComparison.OrdinalIgnoreCase)) ? "Да" : "—")
+				InstalledText = (installedIds.Contains(app.BundleId) ? "Да" : "—")
 			}).ToArray();
 		Dictionary<string, BitmapSource> deviceIcons = _installedAppTiles.Where((InstalledAppTile installedAppTile) => installedAppTile.Icon != null).GroupBy((InstalledAppTile installedAppTile) => installedAppTile.BundleId, StringComparer.OrdinalIgnoreCase).ToDictionary((IGrouping<string, InstalledAppTile> group) => group.Key, (IGrouping<string, InstalledAppTile> group) => group.First().Icon, StringComparer.OrdinalIgnoreCase);
 		StoreAppTile[] array = tiles;
@@ -2008,7 +1619,7 @@ public partial class MainWindow : Window, IComponentConnector, IStyleConnector
 			}
 		}
 		AppList.ItemsSource = tiles;
-		StoreAppArtwork.LoadAsync(tiles, (StoreAppTile storeAppTile, BitmapSource val) =>
+		StoreAppArtwork.LoadAsync(tiles.Take(100).ToArray(), (StoreAppTile storeAppTile, BitmapSource val) =>
 		{
 			Dispatcher.InvokeAsync(() =>
 			{
@@ -2025,7 +1636,7 @@ public partial class MainWindow : Window, IComponentConnector, IStyleConnector
 					}
 				}
 			});
-		}, token);
+		}, token, _artworkCountry);
 	}
 
 	private void DownloadInstalledApp(object sender, RoutedEventArgs e)
@@ -2296,6 +1907,9 @@ public partial class MainWindow : Window, IComponentConnector, IStyleConnector
 				case "Подготовка":
 				case "Загрузка":
                 case "Приостановлено":
+                case "Повтор соединения":
+                case "Проверка IPA":
+                case "Подготовка IPA":
 				case "Установка":
 					flag2 = true;
 					break;
@@ -2338,7 +1952,13 @@ public partial class MainWindow : Window, IComponentConnector, IStyleConnector
 						job.TransferredBytes = bytes;
 						job.SpeedBytesPerSecond = speed;
 						job.TotalBytes = total;
-						job.Status = job.Control.IsPaused ? "Приостановлено" : ((bytes > 0) ? "Загрузка" : "Подготовка");
+						job.Status = job.Control.IsPaused ? "Приостановлено" : job.Control.Stage switch
+                        {
+                            "verifying" => "Проверка IPA",
+                            "personalizing" => "Подготовка IPA",
+                            "retrying" => "Повтор соединения",
+                            _ => bytes > 0 ? "Загрузка" : "Подготовка"
+                        };
 					});
 				}, job.Cancellation.Token, job.Control);
 				job.SpeedBytesPerSecond = 0.0;
@@ -2673,6 +2293,7 @@ public partial class MainWindow : Window, IComponentConnector, IStyleConnector
 		ipaInstallWindow3.Closed += (object? _, EventArgs _) =>
 		{
 			_ipaInstallWindow = null;
+            RefreshIpaArchive(null, null);
 		};
 		ipaInstallWindow3.ContentRendered += (object? _, EventArgs _) =>
 		{
@@ -3484,7 +3105,10 @@ public partial class MainWindow : Window, IComponentConnector, IStyleConnector
 			{
 				throw new IOException("Копирование уже выполняется.");
 			}
-			(string, string)? creation = AskBackupDetails(device);
+			            using var stateTimeout = new CancellationTokenSource(TimeSpan.FromSeconds(15));
+            bool? encryptionState = await _backups.ReadEncryptionStateAsync(device, stateTimeout.Token);
+            if (SelectedDevice?.Udid != device.Udid) throw new IOException("Выбранный iPhone изменился.");
+            var creation = AskBackupDetails(device, encryptionState);
 			if (!creation.HasValue)
 			{
 				return;
@@ -3502,7 +3126,12 @@ public partial class MainWindow : Window, IComponentConnector, IStyleConnector
 			UpdateOverviewActivity();
 			try
 			{
-				string directory = await _backups.CreateAsync(device, BackupRoot.Text, creation.Value.Item1, (string _, double? percent) =>
+				                if (creation.Value.Encrypt && encryptionState != true)
+                {
+                    BackupProgress.Text = "Подтвердите включение шифрования на iPhone…";
+                    await _backups.EnableEncryptionAsync(device, creation.Value.Password, _backupCancellation.Token);
+                }
+                string directory = await _backups.CreateAsync(device, BackupRoot.Text, creation.Value.Item1, (string _, double? percent) =>
 				{
 					Dispatcher.Invoke(() =>
 					{
@@ -3515,7 +3144,7 @@ public partial class MainWindow : Window, IComponentConnector, IStyleConnector
 							UpdateOverviewActivity();
 						}
 					});
-				}, _backupCancellation.Token);
+				}, _backupCancellation.Token, creation.Value.Encrypt);
 				BackupProgressBar.Value = 100.0;
 				BackupProgress.Text = "Готово: " + directory;
 				SetStatus("Резервная копия создана", NoticeKind.Success);
@@ -3705,14 +3334,14 @@ public partial class MainWindow : Window, IComponentConnector, IStyleConnector
 		return password.Password;
 	}
 
-	private (string Name, string Directory)? AskBackupDetails(RiftDevice device)
+	private (string Name, string Directory, bool Encrypt, string Password)? AskBackupDetails(RiftDevice device, bool? encryptionState)
 	{
 		Window window = new RiftDialogWindow
 		{
 			Title = "Создание резервной копии",
 			Owner = this,
 			Width = 575.0,
-			Height = 370.0,
+			Height = 535.0,
 			ResizeMode = ResizeMode.NoResize,
 			WindowStartupLocation = WindowStartupLocation.CenterOwner,
 			Background = (Brush)FindResource("RiftBackground"),
@@ -3777,7 +3406,15 @@ public partial class MainWindow : Window, IComponentConnector, IStyleConnector
 				path.Text = openFolderDialog.FolderName;
 			}
 		};
-		content.Children.Add(pathRow);
+        content.Children.Add(pathRow);
+        var encryption = new CheckBox { Content = "Зашифрованная резервная копия", IsChecked = encryptionState == true, IsEnabled = encryptionState != true, Margin = new Thickness(0, 0, 0, 10) };
+        content.Children.Add(encryption);
+        content.Children.Add(new TextBlock { Text = encryptionState == true ? "Шифрование уже включено на iPhone. Существующий пароль сохраняется." : "Пароль нужен для восстановления. NetDeck его не сохраняет. Подтвердите включение кодом на iPhone.", TextWrapping = TextWrapping.Wrap, Foreground = (Brush)FindResource("RiftMuted"), FontSize = 12, Margin = new Thickness(0, 0, 0, 10) });
+        var password = new PasswordBox { Margin = new Thickness(0, 0, 0, 7), ToolTip = "Новый пароль резервной копии", Visibility = Visibility.Collapsed };
+        var confirmation = new PasswordBox { Margin = new Thickness(0, 0, 0, 16), ToolTip = "Повторите пароль", Visibility = Visibility.Collapsed };
+        encryption.Checked += (_, _) => { if (encryptionState != true) password.Visibility = confirmation.Visibility = Visibility.Visible; };
+        encryption.Unchecked += (_, _) => { password.Visibility = confirmation.Visibility = Visibility.Collapsed; password.Clear(); confirmation.Clear(); };
+        content.Children.Add(password); content.Children.Add(confirmation);
 		StackPanel buttons = new StackPanel
 		{
 			Orientation = Orientation.Horizontal,
@@ -3797,7 +3434,9 @@ public partial class MainWindow : Window, IComponentConnector, IStyleConnector
 		};
 		create.Click += (object _, RoutedEventArgs _) =>
 		{
-			if (!string.IsNullOrWhiteSpace(name.Text) && System.IO.Path.IsPathFullyQualified(path.Text))
+			if (encryption.IsChecked == true && encryptionState != true && (password.Password.Length == 0 || password.Password != confirmation.Password))
+            { RiftAlertWindow.ShowInfo(window, "Проверьте пароль", "Введите одинаковый пароль в обоих полях."); return; }
+            if (!string.IsNullOrWhiteSpace(name.Text) && System.IO.Path.IsPathFullyQualified(path.Text))
 			{
 				window.DialogResult = true;
 			}
@@ -3810,7 +3449,7 @@ public partial class MainWindow : Window, IComponentConnector, IStyleConnector
 		{
 			return null;
 		}
-		return (name.Text.Trim(), path.Text);
+		return (name.Text.Trim(), path.Text, encryption.IsChecked == true, password.Password);
 	}
 
 	private void RefreshBackups(object sender, RoutedEventArgs e)
@@ -3978,6 +3617,7 @@ public partial class MainWindow : Window, IComponentConnector, IStyleConnector
 		if (_appliedDarkTheme != dark)
 		{
 			RiftVisuals.ApplyTheme(dark);
+            SetNativeCaptionTheme(dark);
 			_appliedDarkTheme = dark;
 		}
 		Button[] array = new Button[3] { SystemThemeButton, LightThemeButton, DarkThemeButton };
