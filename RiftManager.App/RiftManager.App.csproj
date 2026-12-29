@@ -7,6 +7,7 @@
     <AssemblyName>NetDeck</AssemblyName>
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
     <Version>2.0.60</Version>
+    <DefineConstants>$(DefineConstants);NETDECK_PUBLIC</DefineConstants>
     <Nullable>enable</Nullable>
     <PlatformTarget>x64</PlatformTarget>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
@@ -27,10 +28,6 @@
     <Content Include="NativeRuntime/**/*" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest">
       <Link>%(RecursiveDir)%(Filename)%(Extension)</Link>
       <TargetPath>%(RecursiveDir)%(Filename)%(Extension)</TargetPath>
-    </Content>
-    <Content Include="../NativeAuth/MachineCompat/Resources/StoreMachineCompat/**/*" Exclude="../NativeAuth/MachineCompat/Resources/StoreMachineCompat/lib/arm64/**/*;../NativeAuth/MachineCompat/Resources/StoreMachineCompat/lib/amd64/**/*" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest">
-      <Link>StoreMachineCompat/%(RecursiveDir)%(Filename)%(Extension)</Link>
-      <TargetPath>StoreMachineCompat/%(RecursiveDir)%(Filename)%(Extension)</TargetPath>
     </Content>
   </ItemGroup>
 </Project>

@@ -13,6 +13,24 @@ namespace RiftManager.App;
 
 public partial class MainWindow
 {
+#if NETDECK_PUBLIC
+    private static bool StoreIntegrationIncluded => false;
+#else
+    private static bool StoreIntegrationIncluded => true;
+#endif
+
+    private void ConfigurePublicEdition()
+    {
+        HeaderAccountButton.Visibility = Visibility.Collapsed;
+        SettingsLoginButton.Visibility = Visibility.Collapsed;
+        OverviewStoreButton.Visibility = Visibility.Collapsed;
+        AppleIdModeButton.Visibility = Visibility.Collapsed;
+        NewStoreDownloadButton.Visibility = Visibility.Collapsed;
+        SettingsAccount.Text = "Вход и загрузки из App Store не входят в эту сборку.";
+        DownloadsPageIntro.Text = "Загрузки из App Store не входят в эту сборку. Локальные IPA доступны в разделе «Приложения → Архив IPA».";
+        OverviewShortcuts.Columns = 2;
+    }
+
     private bool _archiveMode;
     private bool _downloadRefreshPending;
     private CancellationTokenSource? _archiveScan;
@@ -120,8 +138,9 @@ public partial class MainWindow
         int count = _archiveMode ? IpaArchiveList.SelectedItems.Count : _appleIdMode ? AppList.SelectedItems.Count : InstalledAppsList.SelectedItems.Count;
         SelectionSummary.Text = count == 0 ? "Выберите приложения" : $"Выбрано: {count}";
         ApplicationActionBar.Visibility = count > 0 ? Visibility.Visible : Visibility.Collapsed;
-        BatchDownloadButton.Visibility = _archiveMode ? Visibility.Collapsed : Visibility.Visible;
+        BatchDownloadButton.Visibility = _archiveMode || !StoreIntegrationIncluded ? Visibility.Collapsed : Visibility.Visible;
         BatchDownloadButton.IsEnabled = count > 0 && _authorizedThisRun;
+        BatchInstallButton.Visibility = _archiveMode || StoreIntegrationIncluded ? Visibility.Visible : Visibility.Collapsed;
         BatchInstallButton.IsEnabled = count > 0 && SelectedDevice is not null && (_archiveMode || _authorizedThisRun);
         ArchiveRevealButton.Visibility = _archiveMode ? Visibility.Visible : Visibility.Collapsed;
         ArchiveRevealButton.IsEnabled = count > 0;

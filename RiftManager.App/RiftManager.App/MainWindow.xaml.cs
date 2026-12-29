@@ -312,12 +312,13 @@ public partial class MainWindow : Window, IComponentConnector, IStyleConnector
 		SetFileTab(FileManagerTab);
 		SetApplicationMode(appleId: false);
 		LoginButton.IsEnabled = false;
+        if (!StoreIntegrationIncluded) ConfigurePublicEdition();
         if (!App.IsUiSmoke) RefreshRuntime(null, null);
         if (!App.IsUiSmoke) RefreshBackups(null, null);
 		Loaded += async (object _, RoutedEventArgs _) =>
 		{
             if (App.IsUiSmoke) { await RunUiSmokeAsync(); return; }
-			ResetSavedSessionAsync();
+            if (StoreIntegrationIncluded) _ = ResetSavedSessionAsync();
 			await SafeAsync(UpdateDevicesAsync);
             _deviceTimer.Interval = TimeSpan.FromSeconds(15);
 			_deviceTimer.Start();
@@ -335,7 +336,7 @@ public partial class MainWindow : Window, IComponentConnector, IStyleConnector
 		};
 		Closing += async (object? _, CancelEventArgs args) =>
 		{
-            if (App.IsUiSmoke) return;
+            if (App.IsUiSmoke || !StoreIntegrationIncluded) return;
 			if (_closeAfterSessionCleanup)
 			{
 				return;
@@ -526,7 +527,7 @@ public partial class MainWindow : Window, IComponentConnector, IStyleConnector
 		OverviewLowerGrid.ColumnDefinitions[1].Width = (m.StackPanels ? new GridLength(0.0) : new GridLength(1.0, GridUnitType.Star));
 		OverviewAppsCard.Margin = (m.StackPanels ? new Thickness(0.0, 0.0, 0.0, 8.0) : new Thickness(0.0, 0.0, 8.0, 0.0));
 		OverviewFilesCard.Margin = (m.StackPanels ? new Thickness(0.0) : new Thickness(8.0, 0.0, 0.0, 0.0));
-		OverviewShortcuts.Columns = m.ContentWidth < 560 ? 1 : 3;
+		OverviewShortcuts.Columns = m.ContentWidth < 560 ? 1 : StoreIntegrationIncluded ? 3 : 2;
 	}
 
 	private void Navigate(object sender, RoutedEventArgs e)
@@ -688,6 +689,7 @@ public partial class MainWindow : Window, IComponentConnector, IStyleConnector
 
 	private void SetApplicationMode(bool appleId)
 	{
+        appleId &= StoreIntegrationIncluded;
         _archiveMode = false;
         if (IpaArchivePanel != null) IpaArchivePanel.Visibility = Visibility.Collapsed;
         if (ArchiveModeButton != null) { ArchiveModeButton.SetResourceReference(Control.BackgroundProperty, "RiftSurfaceSecondary"); ArchiveModeButton.SetResourceReference(Control.ForegroundProperty, "RiftText"); }
@@ -773,7 +775,7 @@ public partial class MainWindow : Window, IComponentConnector, IStyleConnector
 			string saved2 = (((object)app == null) ? null : FindSavedIpa(app));
 			InspectorLibrary.Text = ((saved2 == null) ? "На устройстве" : ("На устройстве · " + System.IO.Path.GetFileName(saved2)));
 			InspectorDetail.Text = "";
-			InspectorDeviceActions.Visibility = Visibility.Visible;
+			InspectorDeviceActions.Visibility = StoreIntegrationIncluded ? Visibility.Visible : Visibility.Collapsed;
 			SetInspectorMore(app?.AdamId, saved2);
 		}
 		else
@@ -1426,6 +1428,7 @@ public partial class MainWindow : Window, IComponentConnector, IStyleConnector
 
 	private void Login(object sender, RoutedEventArgs e)
 	{
+        if (!StoreIntegrationIncluded) return;
 		SafeAsync(() =>
 		{
 			if (_loginInProgress)
@@ -3511,11 +3514,16 @@ public partial class MainWindow : Window, IComponentConnector, IStyleConnector
 	private void RefreshRuntime(object sender, RoutedEventArgs e)
 	{
 		RuntimeState state = RuntimeCheck.Inspect();
-		RuntimeStatus.Text = $"Apple ID / загрузки: {(state.StoreAvailable ? "ядро NetDeck найдено" : "ядро NetDeck отсутствует")}\nИнструменты устройства: {(state.DeviceToolsAvailable ? "найдены" : ("отсутствуют: " + string.Join(", ", state.MissingTools)))}\nApple Mobile Device Service: {(state.AppleDriverDetected ? "обнаружена" : "не обнаружена; установите Apple Devices или Apple Mobile Device Support")}\nПапка инструментов: {ToolPaths.DirectoryPath}";
+		RuntimeStatus.Text = $"Apple ID / загрузки: {(!StoreIntegrationIncluded ? "не входят в эту сборку" : state.StoreAvailable ? "ядро NetDeck найдено" : "ядро NetDeck отсутствует")}\nИнструменты устройства: {(state.DeviceToolsAvailable ? "найдены" : ("отсутствуют: " + string.Join(", ", state.MissingTools)))}\nApple Mobile Device Service: {(state.AppleDriverDetected ? "обнаружена" : "не обнаружена; установите Apple Devices или Apple Mobile Device Support")}\nПапка инструментов: {ToolPaths.DirectoryPath}";
 	}
 
 	private void OpenDocumentation(object sender, RoutedEventArgs e)
 	{
+        if (!StoreIntegrationIncluded)
+        {
+            Process.Start(new ProcessStartInfo("https://github.com/andruha2618/NetDeck/releases/tag/windows-v2.0.60-b262") { UseShellExecute = true });
+            return;
+        }
 		RiftDialogWindow riftDialogWindow = new RiftDialogWindow();
 		riftDialogWindow.Title = "Документация NetDeck";
 		riftDialogWindow.Owner = this;

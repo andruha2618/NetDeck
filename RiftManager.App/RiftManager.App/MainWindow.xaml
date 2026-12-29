@@ -482,7 +482,7 @@
                       <TextBlock Grid.Column="2" Text="›" FontSize="22" Foreground="{DynamicResource RiftMuted}" VerticalAlignment="Center" />
                     </Grid>
                   </Button>
-                  <Button Style="{StaticResource RiftQuickAction}" Click="QuickAppleLibrary" Padding="12,16">
+                  <Button Name="OverviewStoreButton" Style="{StaticResource RiftQuickAction}" Click="QuickAppleLibrary" Padding="12,16">
                     <Grid>
                       <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="32" />
@@ -661,7 +661,7 @@
                               </StackPanel>
                               <TextBlock Grid.Column="2" FontSize="11" Foreground="{DynamicResource RiftMuted}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Text="{Binding Path=Version}" />
                               <TextBlock Grid.Column="3" FontSize="11" Foreground="{DynamicResource RiftMuted}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Text="{Binding Path=AdamIdText}" />
-                              <Button Grid.Column="4" Width="36" Height="36" MinHeight="36" Padding="7" Margin="0" HorizontalAlignment="Center" ToolTip="Скачать IPA в библиотеку" Tag="{Binding}" Click="DownloadInstalledRow">
+                              <Button Grid.Column="4" Width="36" Height="36" MinHeight="36" Padding="7" Margin="0" HorizontalAlignment="Center" ToolTip="Скачать IPA в библиотеку" Tag="{Binding}" Click="DownloadInstalledRow" Visibility="Collapsed">
                                 <Path Data="{StaticResource IconDownload}" Stroke="{DynamicResource RiftAccentText}" StrokeThickness="2" Stretch="Uniform" />
                               </Button>
                             </Grid>
@@ -875,7 +875,7 @@
                   <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
                 <TextBox Name="DownloadSearch" Tag="Поиск по загрузкам…" ToolTip="Поиск по названию или Bundle ID" MinWidth="0" TextChanged="FilterDownloads" />
-                <Button Grid.Column="1" Content="+  Новая загрузка" Style="{StaticResource PrimaryButton}" Margin="12,0,0,0" Click="NewDownload" />
+                <Button Name="NewStoreDownloadButton" Grid.Column="1" Content="+  Новая загрузка" Style="{StaticResource PrimaryButton}" Margin="12,0,0,0" Click="NewDownload" />
               </Grid>
               <Grid Margin="0,0,0,14" Row="2">
                 <Grid.ColumnDefinitions>

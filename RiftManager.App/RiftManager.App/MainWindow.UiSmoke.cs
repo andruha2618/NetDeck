@@ -19,6 +19,10 @@ public partial class MainWindow
         try
         {
             var results = new List<object>();
+            if (!StoreIntegrationIncluded && (HeaderAccountButton.Visibility != Visibility.Collapsed ||
+                AppleIdModeButton.Visibility != Visibility.Collapsed || OverviewStoreButton.Visibility != Visibility.Collapsed ||
+                NewStoreDownloadButton.Visibility != Visibility.Collapsed))
+                throw new InvalidOperationException("Недоступные функции Apple ID видны в публичной сборке.");
             foreach (bool dark in new[] { false, true })
             {
                 _themeMode = dark ? "Dark" : "Light"; ApplyTheme();
