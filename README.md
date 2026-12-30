@@ -55,13 +55,13 @@
 | Платформа | Выпуск | Файлы |
 | --- | --- | --- |
 | **macOS · Intel и Apple Silicon** | **NetDeck 2.0.60 · сборка 262** | [DMG](https://github.com/andruha2618/NetDeck/releases/download/macos-v2.0.60-b262/NetDeck-2.0.60-262-macOS.dmg) · [Xcode-проект](https://github.com/andruha2618/NetDeck/releases/download/macos-v2.0.60-b262/NetDeck-2.0.60-262-Xcode.zip) |
-| Windows x64 | Rift Manager 2.0.4 · сборка 204 | [Установщик](https://github.com/andruha2618/NetDeck/releases/download/windows-v2.0.4/RiftManager-2.0.4-204-Windows-x64-Setup.exe) · [Переносная версия](https://github.com/andruha2618/NetDeck/releases/download/windows-v2.0.4/RiftManager-2.0.4-204-Windows-x64.zip) |
+| Windows x64 | NetDeck 2.0.60 · сборка 262 | [Установщик](https://github.com/andruha2618/NetDeck/releases/download/windows-v2.0.60-b262/NetDeck-2.0.60-262-Windows-x64-Setup.exe) · [Переносная версия](https://github.com/andruha2618/NetDeck/releases/download/windows-v2.0.60-b262/NetDeck-2.0.60-262-Windows-x64-Portable.zip) |
 
 **Совместимость macOS:** приложение и нативное ядро — Universal 2 с целью macOS 13+. Встроенные USB/backup-компоненты на Apple Silicon требуют **macOS 26+**, на Intel — **macOS 13+**. Это ограничение отдельных компонентов, поэтому на старой macOS Apple Silicon доступны не все операции. Подробности и известные ограничения — в [COMPATIBILITY.md](COMPATIBILITY.md).
 
 DMG имеет локальную подпись ad-hoc, без Developer ID и нотариального заверения Apple. Текущий выпуск устанавливается и обновляется вручную из DMG. Он не добавляется автоматически в подписанный канал Sparkle. Контрольные суммы файлов находятся в `SHA256SUMS.txt` на странице выпуска.
 
-Windows-сборка сохраняет прежнее название Rift Manager и отличается от актуальной macOS-версии. Ей нужны драйверы Apple; переносную версию следует полностью распаковать перед запуском.
+NetDeck для Windows поддерживает Windows 10 22H2 и Windows 11 x64. Для подключения iPhone по USB нужны драйверы Apple. Переносную версию полностью распакуйте перед запуском.
 
 ## Проект и поддержка
 
