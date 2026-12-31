@@ -7,6 +7,15 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
         <description>NetDeck (formerly Rift Manager) update feed</description>
         <language>ru</language>
         <item>
+            <title>NetDeck 2.0.66</title>
+            <pubDate>Thu, 31 Dec 2026 10:06:57 GMT</pubDate>
+            <sparkle:version>268</sparkle:version>
+            <sparkle:shortVersionString>2.0.66</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
+            <description sparkle:format="plain-text">Пересобран USB-комплект для файлов и резервных копий под macOS 13 на Intel и Apple Silicon. Автоматизирована проверка и упаковка релиза macOS.</description>
+            <enclosure url="https://github.com/andruha2618/NetDeck/releases/download/macos-v2.0.66-b268/NetDeck-2.0.66-268-macOS.zip" length="137929743" type="application/octet-stream" sparkle:edSignature="ZwpJmI9rnlTfE/ySF2m0ws3ZLlcHpIQHztFNqI5CgcxuMcxOHYEqI7Sd9ASNW8KhB/bR6NddoyYLb/ESthQHAw=="></enclosure>
+        </item>
+        <item>
             <title>NetDeck 2.0.65</title>
             <pubDate>Wed, 30 Dec 2026 14:48:22 GMT</pubDate>
             <sparkle:version>267</sparkle:version>
@@ -97,6 +106,6 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
         </item>
     </channel>
 </rss><!-- sparkle-signatures:
-edSignature: /QX3YM3UutJbhiyvP7G+NnBFttJ+Na5mF9yJcEHH9GaYuwgYGBxNXqJ4fd8qNvGeOCbNUJYUOTaTzU1syiywBg==
-length: 10572
+edSignature: v4rVrMzAASP3WChFbJkkVe78xmlWG8EWpBluOBSQAl/E4Q7S8SGsMQ0hM5ZGsCOSDxngcpjO4da5b7ySgo0gCQ==
+length: 11517
 -->
