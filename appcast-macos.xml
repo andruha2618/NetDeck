@@ -7,6 +7,15 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
         <description>NetDeck (formerly Rift Manager) update feed</description>
         <language>ru</language>
         <item>
+            <title>NetDeck 2.0.71</title>
+            <pubDate>Sat, 02 Jan 2027 16:25:31 GMT</pubDate>
+            <sparkle:version>273</sparkle:version>
+            <sparkle:shortVersionString>2.0.71</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
+            <description sparkle:format="plain-text">В «Переезде» появились фильтры по счётчикам и экспорт CSV. NetDeck использует уже прочитанный полный список приложений подключённого iPhone. Ручное обновление списка выполняет новое чтение.</description>
+            <enclosure url="https://github.com/andruha2618/NetDeck/releases/download/macos-v2.0.71-b273/NetDeck-2.0.71-273-macOS.zip" length="138084335" type="application/octet-stream" sparkle:edSignature="+ED2UMXlscyZENQXOKSgG9knwGTujAxATRtWjH6zgzUKFFHz+POSOa5WcgGsMyhtxjY15XORjPRpbruJ99FFAQ=="></enclosure>
+        </item>
+        <item>
             <title>NetDeck 2.0.70</title>
             <pubDate>Sat, 02 Jan 2027 08:18:03 GMT</pubDate>
             <sparkle:version>272</sparkle:version>
@@ -142,6 +151,6 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
         </item>
     </channel>
 </rss><!-- sparkle-signatures:
-edSignature: tgrpkufBXUL1OdaLZPD0mOUIMF3Y2y5bOgo3KvhZwp2u3s0fO+sfgNOX2xZml4LcI4JV5ypfg5ukd76pRWF3Cw==
-length: 15665
+edSignature: UCWcQtc2lCi/QOY5AvWH/P5QOUNda3zZj/r17tcxodwwU5snTlky7kmZWDhkL/0auNU/3M2dzp2lq0ORqO9TAA==
+length: 16717
 -->
