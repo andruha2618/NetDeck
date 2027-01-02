@@ -7,6 +7,15 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
         <description>NetDeck (formerly Rift Manager) update feed</description>
         <language>ru</language>
         <item>
+            <title>NetDeck 2.0.69</title>
+            <pubDate>Sat, 02 Jan 2027 07:56:57 GMT</pubDate>
+            <sparkle:version>271</sparkle:version>
+            <sparkle:shortVersionString>2.0.69</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
+            <description sparkle:format="plain-text">В разделе «Приложения» появился «Переезд». Сохраните списки со старого и нового iPhone по USB, чтобы увидеть отсутствующие и выгруженные приложения, а также имеющиеся в библиотеке NetDeck файлы IPA.</description>
+            <enclosure url="https://github.com/andruha2618/NetDeck/releases/download/macos-v2.0.69-b271/NetDeck-2.0.69-271-macOS.zip" length="138049394" type="application/octet-stream" sparkle:edSignature="9zU+V4BgWlsgMP0ID/vPGv+ibut9MXo3A4X2rHEg3RFg8W83ToRqJjLWg+JRzA/w7taOuneuHfKqC128BnrqBA=="></enclosure>
+        </item>
+        <item>
             <title>NetDeck 2.0.68</title>
             <pubDate>Sat, 02 Jan 2027 07:42:20 GMT</pubDate>
             <sparkle:version>270</sparkle:version>
@@ -124,6 +133,6 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
         </item>
     </channel>
 </rss><!-- sparkle-signatures:
-edSignature: pYkIRX0kWJFR2z/K9qBU/kw1Qpfss0TGr5p0G+Dn5Y/zwtdskrqtTqwQTKkXcZfZ3BLvQJx7VCvPf+fFMCy3Bg==
-length: 13664
+edSignature: upoLqxM1zy2tdt90moKE11Y92i8COXGGdnwyJDMfDoqom6w3nigf3GLa23qCr+O9bhZvyxEUDSCcq/WT7x1+Bw==
+length: 14726
 -->
