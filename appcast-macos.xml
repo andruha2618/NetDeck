@@ -7,6 +7,15 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
         <description>NetDeck (formerly Rift Manager) update feed</description>
         <language>ru</language>
         <item>
+            <title>NetDeck 2.0.70</title>
+            <pubDate>Sat, 02 Jan 2027 08:18:03 GMT</pubDate>
+            <sparkle:version>272</sparkle:version>
+            <sparkle:shortVersionString>2.0.70</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
+            <description sparkle:format="plain-text">В разделе «Приложения → Переезд» можно показать найденные IPA в Finder. При наличии нескольких файлов NetDeck выделяет их вместе.</description>
+            <enclosure url="https://github.com/andruha2618/NetDeck/releases/download/macos-v2.0.70-b272/NetDeck-2.0.70-272-macOS.zip" length="138059627" type="application/octet-stream" sparkle:edSignature="YWDF1ovd0kfDsguLQyZWoAoBk+vByThsPAZFhWCpFFlQdeEQ0IRDnQNWwVhVeOShD4Bay/25wEZJMrhsJzyICg=="></enclosure>
+        </item>
+        <item>
             <title>NetDeck 2.0.69</title>
             <pubDate>Sat, 02 Jan 2027 07:56:57 GMT</pubDate>
             <sparkle:version>271</sparkle:version>
@@ -133,6 +142,6 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
         </item>
     </channel>
 </rss><!-- sparkle-signatures:
-edSignature: upoLqxM1zy2tdt90moKE11Y92i8COXGGdnwyJDMfDoqom6w3nigf3GLa23qCr+O9bhZvyxEUDSCcq/WT7x1+Bw==
-length: 14726
+edSignature: tgrpkufBXUL1OdaLZPD0mOUIMF3Y2y5bOgo3KvhZwp2u3s0fO+sfgNOX2xZml4LcI4JV5ypfg5ukd76pRWF3Cw==
+length: 15665
 -->
