@@ -7,6 +7,15 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
         <description>NetDeck (formerly Rift Manager) update feed</description>
         <language>ru</language>
         <item>
+            <title>NetDeck 2.0.68</title>
+            <pubDate>Sat, 02 Jan 2027 07:42:20 GMT</pubDate>
+            <sparkle:version>270</sparkle:version>
+            <sparkle:shortVersionString>2.0.68</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
+            <description sparkle:format="plain-text">В библиотеке Apple ID появился фильтр «С другого iPhone» и итог обновления списка. При ошибке входа можно скопировать диагностику без данных аккаунта. В списке копий видны обрыв связи, нехватка места и результаты проверки.</description>
+            <enclosure url="https://github.com/andruha2618/NetDeck/releases/download/macos-v2.0.68-b270/NetDeck-2.0.68-270-macOS.zip" length="137943832" type="application/octet-stream" sparkle:edSignature="JcdOOdO8B63qnGiW4j6+AAUeENZwL70OkMsmhdD6WVfSpNTq0P+NDPIlznf9cZXKiijJPFYB5UINcQ3goDGpCQ=="></enclosure>
+        </item>
+        <item>
             <title>NetDeck 2.0.67</title>
             <pubDate>Sat, 02 Jan 2027 07:29:29 GMT</pubDate>
             <sparkle:version>269</sparkle:version>
@@ -115,6 +124,6 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
         </item>
     </channel>
 </rss><!-- sparkle-signatures:
-edSignature: xRb2WFh4WmpcMSMHw1RZ1ipPYfLRRY2s+XVHFWjAuAygt8fNpLEOcMMphCsVI/yT+xaBsU0SItcIfvpXLsSSCQ==
-length: 12553
+edSignature: pYkIRX0kWJFR2z/K9qBU/kw1Qpfss0TGr5p0G+Dn5Y/zwtdskrqtTqwQTKkXcZfZ3BLvQJx7VCvPf+fFMCy3Bg==
+length: 13664
 -->
